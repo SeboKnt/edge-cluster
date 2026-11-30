@@ -1,0 +1,85 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: litellm
+  namespace: litellm
+spec:
+  chart:
+    spec:
+      version: 1.111.1
+  values:
+    monolith:
+      enabled: true
+    masterKey:
+      secretName: litellm-credentials
+      secretKey: LITELLM_MASTER_KEY
+      generate: false
+    database:
+      writer:
+        passwordSecret:
+          name: litellm-db-app
+          urlKey: uri
+    gateway:
+      replicaCount: 1
+      hpa:
+        enabled: false
+      nodeSelector:
+        kubernetes.io/hostname: k3s04
+      numWorkers: 1
+      strategy:
+        type: Recreate
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+      envSecrets:
+      - litellm-credentials
+      extraEnv:
+      - name: PROXY_BASE_URL
+        value: https://litellm.edge.youngandhungry.org
+      - name: LITELLM_UI_API_DOC_BASE_URL
+        value: https://ai.edge.youngandhungry.org
+      - name: DISABLE_TELEMETRY
+        value: 'true'
+      config:
+        proxy_config:
+          model_list:
+          - model_name: qwen
+            litellm_params:
+              model: ollama_chat/qwen3.5:9b
+              api_base: http://ollama.llama.svc.cluster.local:11434
+              max_tokens: 2048
+            model_info:
+              mode: chat
+              input_cost_per_token: 0
+              output_cost_per_token: 0
+          litellm_settings:
+            request_timeout: 300
+            num_retries: 0
+            turn_off_message_logging: true
+          general_settings:
+            master_key: os.environ/LITELLM_MASTER_KEY
+            database_url: os.environ/DATABASE_URL
+            store_model_in_db: true
+            global_max_parallel_requests: 1
+            allow_requests_on_db_unavailable: false
+          router_settings:
+            num_retries: 0
+            timeout: 300
+      startupProbe:
+        httpGet:
+          path: /health/liveliness
+          port: http
+        periodSeconds: 10
+        failureThreshold: 60
+    migrationJob:
+      nodeSelector:
+        kubernetes.io/hostname: k3s04
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 2Gi

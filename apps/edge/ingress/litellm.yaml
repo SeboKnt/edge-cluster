@@ -23,7 +23,7 @@ spec:
       request: 310s
       backendRequest: 300s
     backendRefs:
-    - name: litellm
+    - name: litellm-litellm
       port: 4000
 ---
 apiVersion: gateway.networking.k8s.io/v1
@@ -40,7 +40,7 @@ spec:
   - litellm.edge.youngandhungry.org
   rules:
   - backendRefs:
-    - name: litellm
+    - name: litellm-litellm
       port: 4000
 ---
 apiVersion: gateway.networking.k8s.io/v1
