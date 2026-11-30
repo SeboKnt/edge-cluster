@@ -1,4 +1,3 @@
----
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -8,9 +7,59 @@ spec:
   parentRefs:
   - name: shared-gateway
     namespace: kube-system
+    sectionName: https
   hostnames:
-  - "llama.edge.youngandhungry.org"
+  - ai.edge.youngandhungry.org
+  - llama.edge.youngandhungry.org
+  rules:
+  - matches:
+    - path:
+        type: Exact
+        value: /v1/models
+    - path:
+        type: Exact
+        value: /v1/chat/completions
+    timeouts:
+      request: 310s
+      backendRequest: 300s
+    backendRefs:
+    - name: litellm
+      port: 4000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: litellm-admin
+  namespace: llama
+spec:
+  parentRefs:
+  - name: shared-gateway
+    namespace: kube-system
+    sectionName: https
+  hostnames:
+  - litellm.edge.youngandhungry.org
   rules:
   - backendRefs:
-    - name: ollama
-      port: 11434
+    - name: litellm
+      port: 4000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: litellm-https-redirect
+  namespace: llama
+spec:
+  parentRefs:
+  - name: shared-gateway
+    namespace: kube-system
+    sectionName: http
+  hostnames:
+  - ai.edge.youngandhungry.org
+  - llama.edge.youngandhungry.org
+  - litellm.edge.youngandhungry.org
+  rules:
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301
