@@ -16,9 +16,12 @@ spec:
       generate: false
     database:
       writer:
+        host: litellm-db-rw
+        dbname: litellm
         passwordSecret:
-          name: litellm-db-app
-          urlKey: uri
+          name: litellm-db-secret
+          usernameKey: username
+          passwordKey: password
     gateway:
       replicaCount: 1
       hpa:
