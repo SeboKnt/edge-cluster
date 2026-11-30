@@ -20,7 +20,6 @@ spec:
     kind: Cluster
     name: litellm-db
     namespace: litellm
-  deletionPolicy: Orphan
   suspend: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -40,5 +39,4 @@ spec:
   path: ./apps/edge/litellm
   prune: false
   wait: true
-  deletionPolicy: Orphan
   suspend: true
