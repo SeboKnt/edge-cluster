@@ -61,6 +61,10 @@ spec:
               key: UI_PASSWORD
         - name: DISABLE_TELEMETRY
           value: 'true'
+        - name: PROXY_BASE_URL
+          value: https://litellm.edge.youngandhungry.org
+        - name: LITELLM_UI_API_DOC_BASE_URL
+          value: https://ai.edge.youngandhungry.org
         resources:
           requests:
             cpu: 100m
