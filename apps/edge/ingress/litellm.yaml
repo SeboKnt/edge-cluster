@@ -39,7 +39,10 @@ spec:
   hostnames:
   - litellm.edge.youngandhungry.org
   rules:
-  - backendRefs:
+  - timeouts:
+      request: 310s
+      backendRequest: 300s
+    backendRefs:
     - name: litellm-litellm
       port: 4000
 ---
