@@ -7,6 +7,5 @@ resources:
   - ./rook-dashboard.yaml
   - ./longhorn.yaml
   - ./openwebui.yaml
-  - ./llama.yaml
   # Hermes is disabled in apps/edge/kustomization.yaml; its namespace is absent.
   #- ./hermes.yaml

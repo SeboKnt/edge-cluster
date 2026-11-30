@@ -1,0 +1,36 @@
+# Retained, hibernated pre-migration database. No production dependency.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: litellm-db
+  namespace: llama
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    cnpg.io/hibernation: 'on'
+  labels:
+    app.kubernetes.io/name: litellm
+    app.kubernetes.io/component: migration-rollback
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.4
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: litellm
+      owner: litellm
+  storage:
+    size: 3Gi
+    storageClass: longhorn-1replica
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: k3s04
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  postgresql:
+    parameters:
+      max_connections: '50'
+      shared_buffers: 128MB

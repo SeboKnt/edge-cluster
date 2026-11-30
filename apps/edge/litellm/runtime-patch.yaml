@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm
+spec:
+  template:
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s04
+      containers:
+      - name: litellm
+        env:
+        - name: PROXY_BASE_URL
+          value: https://litellm.edge.youngandhungry.org
+        - name: LITELLM_UI_API_DOC_BASE_URL
+          value: https://ai.edge.youngandhungry.org

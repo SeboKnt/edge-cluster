@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: litellm
-  namespace: llama
 spec:
   replicas: 1
   strategy:
@@ -15,8 +14,6 @@ spec:
       labels:
         app: litellm
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: k3s04
       terminationGracePeriodSeconds: 60
       containers:
       - name: litellm
@@ -61,10 +58,6 @@ spec:
               key: UI_PASSWORD
         - name: DISABLE_TELEMETRY
           value: 'true'
-        - name: PROXY_BASE_URL
-          value: https://litellm.edge.youngandhungry.org
-        - name: LITELLM_UI_API_DOC_BASE_URL
-          value: https://ai.edge.youngandhungry.org
         resources:
           requests:
             cpu: 100m
