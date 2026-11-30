@@ -4,14 +4,18 @@ metadata:
   name: daily-cluster-backup
   namespace: velero
 spec:
-  schedule: "0 2 * * *"
+  schedule: 0 5 * * *
   template:
     includedNamespaces:
-    - '*'
-    excludedNamespaces:
-    - kube-system
-    - velero
+    - owntrack
+    includedResources:
+    - persistentvolumeclaims
+    - persistentvolumes
+    labelSelector:
+      matchLabels:
+        backup.velero.io/owntrack-volume: 'true'
     includeClusterResources: true
     snapshotVolumes: true
+    snapshotMoveData: true
     storageLocation: omv
-    ttl: 168h
+    ttl: 720h

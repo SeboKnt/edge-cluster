@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: velero
-      version: "12.0.1"
+      version: 12.0.1
       sourceRef:
         kind: HelmRepository
         name: vmware-tanzu
@@ -42,3 +42,14 @@ spec:
       enabled: true
       serviceMonitor:
         enabled: true
+    deployNodeAgent: true
+    nodeAgent:
+      disableHostPath: true
+      nodeSelector:
+        kubernetes.io/hostname: k3s04
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
