@@ -1,0 +1,35 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: holmes-api
+  namespace: holmes
+spec:
+  parentRefs:
+  - name: shared-gateway
+    namespace: kube-system
+    sectionName: https
+  hostnames:
+  - holmes.edge.youngandhungry.org
+  rules:
+  - backendRefs:
+    - name: holmes-holmes
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: holmes-https-redirect
+  namespace: holmes
+spec:
+  parentRefs:
+  - name: shared-gateway
+    namespace: kube-system
+    sectionName: http
+  hostnames:
+  - holmes.edge.youngandhungry.org
+  rules:
+  - filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301
