@@ -1,0 +1,12 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: hello-world-source
+  namespace: fission-functions
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "5m"
+spec:
+  type: GitHubBranch
+  url: https://github.com/SeboKnt/edge-cluster
+  filter:
+    includeBranch: "^main$"

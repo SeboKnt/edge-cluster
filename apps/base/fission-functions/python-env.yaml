@@ -1,0 +1,12 @@
+apiVersion: fission.io/v1
+kind: Environment
+metadata:
+  name: python
+  namespace: fission-functions
+spec:
+  version: 3
+  runtime:
+    image: ghcr.io/fission/python-env:1.35.0
+  builder:
+    image: ghcr.io/fission/python-builder:1.35.0
+  poolsize: 1

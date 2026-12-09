@@ -1,0 +1,55 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: hello-world-function
+  namespace: fission-functions
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "1m"
+spec:
+  serviceAccountName: fission-gitops
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: hello-world-source
+  resources:
+    # This stable child waits for the current revision's build before changing
+    # the Function. Until then its previous Function specification stays active.
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      metadata:
+        name: hello-world-release
+        namespace: fission-functions
+        annotations:
+          fluxcd.controlplane.io/reconcileEvery: "1m"
+      spec:
+        serviceAccountName: fission-gitops
+        inputs:
+          - id: main
+        dependsOn:
+          - apiVersion: fission.io/v1
+            kind: Package
+            name: hello-world-code-<< inputs.sha >>
+            namespace: fission-functions
+            ready: true
+            readyExpr: >-
+              has(status.buildstatus) &&
+              status.buildstatus == 'succeeded' &&
+              has(spec.deployment) && has(spec.deployment.url) &&
+              spec.deployment.url != ''
+        resources:
+          - apiVersion: fission.io/v1
+            kind: Function
+            metadata:
+              name: hello-world
+              namespace: fission-functions
+            spec:
+              environment:
+                name: python
+                namespace: fission-functions
+              package:
+                packageref:
+                  name: hello-world-code-<< inputs.sha >>
+                  namespace: fission-functions
+                functionName: hello.main
+              InvokeStrategy:
+                ExecutionStrategy:
+                  ExecutorType: poolmgr

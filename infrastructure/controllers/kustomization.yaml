@@ -7,7 +7,7 @@ resources:
   #- ./capacitor
   - ./cert-manager
   - ./cloudnative-pg
-  #- ./flux-operator
+  - ./flux-operator
   #- ./logging
   - ./longhorn
   #- ./monitoring

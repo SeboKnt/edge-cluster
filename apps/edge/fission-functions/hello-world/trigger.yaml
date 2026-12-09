@@ -1,0 +1,12 @@
+apiVersion: fission.io/v1
+kind: HTTPTrigger
+metadata:
+  name: hello-world
+  namespace: fission-functions
+spec:
+  functionref:
+    type: name
+    name: hello-world
+  methods:
+    - GET
+  relativeurl: /hello

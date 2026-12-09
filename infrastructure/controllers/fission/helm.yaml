@@ -33,6 +33,8 @@ spec:
       retries: 3
   values:
     defaultNamespace: fission-functions
+    executor:
+      enableOCIImageVolume: "false"
     serviceType: ClusterIP
     routerServiceType: ClusterIP
     gatewayAPI:

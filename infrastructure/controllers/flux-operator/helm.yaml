@@ -1,4 +1,4 @@
-apiVersion: helm.toolkit.fluxcd.io/v2beta1
+apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: flux-operator
@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: flux-operator
-      version: ">= 0.1.0"
+      version: "0.64.1"
       sourceRef:
         kind: HelmRepository
         name: flux-operator
@@ -20,3 +20,6 @@ spec:
   upgrade:
     disableWait: true
     crds: CreateReplace
+  values:
+    web:
+      enabled: false
