@@ -34,7 +34,6 @@ spec:
         model: openai/qwen
         api_base: http://litellm-litellm.litellm.svc.cluster.local:4000/v1
         api_key: envRef:OPENAI_API_KEY
-        timeout: 300
         # Match Holmes' output budget to LiteLLM's 2K token limit.
         max_tokens: 2048
         custom_args:
