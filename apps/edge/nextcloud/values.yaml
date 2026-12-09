@@ -3,11 +3,23 @@ kind: HelmRelease
 metadata:
   name: nextcloud
   namespace: nextcloud
+  annotations:
+    kustomize.toolkit.fluxcd.io/reconcile: enabled
 spec:
+  timeout: 20m
   chart:
     spec:
-      version: "8.7.0"
+      version: "9.4.6"
   values:
+    image:
+      tag: 35.0.3-apache
+    # Allow startup migrations to finish before liveness probes can restart PHP.
+    startupProbe:
+      enabled: true
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 90
     nextcloud:
       host: cloud.edge.youngandhungry.org
       #username: admin

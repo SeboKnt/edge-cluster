@@ -10,3 +10,4 @@ resources:
   # Hermes is disabled in apps/edge/kustomization.yaml; its namespace is absent.
   #- ./hermes.yaml
   - ./litellm.yaml
+  - ./fission.yaml

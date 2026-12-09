@@ -1,0 +1,50 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: fission-charts
+  namespace: fission
+spec:
+  interval: 24h
+  url: https://fission.github.io/fission-charts/
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fission
+  namespace: fission
+spec:
+  releaseName: fission
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: fission-all
+      version: "1.27.0"
+      sourceRef:
+        kind: HelmRepository
+        name: fission-charts
+        namespace: fission
+      interval: 12h
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    serviceType: ClusterIP
+    routerServiceType: ClusterIP
+    gatewayAPI:
+      enabled: true
+      defaultParentRef: "kube-system/shared-gateway"
+    persistence:
+      enabled: true
+      storageClass: longhorn
+      accessMode: ReadWriteOnce
+      size: 8Gi
+    storagesvc:
+      deploymentStrategy:
+        type: Recreate
+    mqt_keda:
+      enabled: false
+    analytics: false
