@@ -11,4 +11,4 @@ resources:
   #- ./hermes.yaml
   - ./litellm.yaml
   - ./fission.yaml
-  - ./holmes.yaml
+  #- ./holmes.yaml
