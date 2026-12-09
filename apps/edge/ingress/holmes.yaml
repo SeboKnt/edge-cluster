@@ -11,7 +11,10 @@ spec:
   hostnames:
   - holmes.edge.youngandhungry.org
   rules:
-  - backendRefs:
+  - timeouts:
+      request: 310s
+      backendRequest: 300s
+    backendRefs:
     - name: holmes-holmes
       port: 80
 ---
