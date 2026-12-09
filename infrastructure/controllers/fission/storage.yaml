@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fission-storage-1replica
+  namespace: fission
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-1replica
+  resources:
+    requests:
+      storage: 8Gi

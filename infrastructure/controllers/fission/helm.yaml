@@ -32,6 +32,7 @@ spec:
     remediation:
       retries: 3
   values:
+    defaultNamespace: fission-functions
     serviceType: ClusterIP
     routerServiceType: ClusterIP
     gatewayAPI:
@@ -39,7 +40,8 @@ spec:
       defaultParentRef: "kube-system/shared-gateway"
     persistence:
       enabled: true
-      storageClass: longhorn
+      existingClaim: fission-storage-1replica
+      storageClass: longhorn-1replica
       accessMode: ReadWriteOnce
       size: 8Gi
     storagesvc:
