@@ -1,0 +1,58 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: holmes
+  namespace: holmes
+spec:
+  chart:
+    spec:
+      version: 0.49.0
+  values:
+    replicas: 1
+    enableJsonLogsFormat: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 2Gi
+      limits:
+        memory: 2Gi
+    # The chart generates and retains holmes-holmes-api-auth (key: apiKey).
+    apiAuth:
+      enabled: true
+    additionalEnvVars:
+    - name: MODEL
+      value: qwen
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: holmes-litellm
+          key: OPENAI_API_KEY
+    modelList:
+      qwen:
+        model: openai/qwen
+        api_base: http://litellm-litellm.litellm.svc.cluster.local:4000/v1
+        api_key: envRef:OPENAI_API_KEY
+        timeout: 300
+        # Match Ollama's 16K context and LiteLLM's 2K output budget.
+        max_tokens: 2048
+        custom_args:
+          max_context_size: 16384
+    # Start with Kubernetes resources/logs and the chart's read-only RBAC.
+    toolsets:
+      kubernetes/core:
+        enabled: true
+      kubernetes/logs:
+        enabled: true
+      helm/core:
+        enabled: false
+      bash:
+        enabled: false
+      robusta:
+        enabled: false
+      internet:
+        enabled: false
+      prometheus/metrics:
+        enabled: false
+    mcpAddons:
+      kubernetesRemediation:
+        enabled: false
