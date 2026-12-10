@@ -9,4 +9,16 @@ spec:
     image: ghcr.io/fission/python-env:1.35.0
   builder:
     image: ghcr.io/fission/python-builder:1.35.0
+    command: /usr/local/bin/build
+    podspec:
+      containers:
+        - name: builder
+          volumeMounts:
+            - name: source-build
+              mountPath: /opt/fission-source
+              readOnly: true
+      volumes:
+        - name: source-build
+          configMap:
+            name: fission-source-build
   poolsize: 1

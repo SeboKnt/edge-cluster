@@ -1,0 +1,70 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: functions-code
+  namespace: fission-functions
+  annotations:
+    fluxcd.controlplane.io/reconcile: disabled
+    fluxcd.controlplane.io/reconcileEvery: "1m"
+spec:
+  type: GitHubBranch
+  url: https://github.com/SeboKnt/lost_days
+  secretRef:
+    name: functions-code-auth
+  filter:
+    includeBranch: "^main$"
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: functions-source
+  namespace: fission-functions
+  annotations:
+    fluxcd.controlplane.io/reconcile: disabled
+    fluxcd.controlplane.io/reconcileEvery: "1m"
+    fluxcd.controlplane.io/reconcileTimeout: "20m"
+spec:
+  serviceAccountName: fission-gitops
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: functions-code
+  wait: true
+  steps:
+    - name: source
+      resources:
+        - apiVersion: source.toolkit.fluxcd.io/v1
+          kind: GitRepository
+          metadata:
+            name: functions-code-<< inputs.sha >>
+            namespace: fission-functions
+          spec:
+            interval: 5m
+            url: https://github.com/SeboKnt/lost_days
+            secretRef:
+              name: functions-code-auth
+            ref:
+              commit: "<< inputs.sha | quote >>"
+    - name: functions
+      resources:
+        - apiVersion: kustomize.toolkit.fluxcd.io/v1
+          kind: Kustomization
+          metadata:
+            name: functions-code
+            namespace: fission-functions
+            # Losing the source connection must not cascade-delete live functions.
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
+          spec:
+            serviceAccountName: fission-gitops
+            interval: 5m
+            sourceRef:
+              kind: GitRepository
+              name: functions-code-<< inputs.sha >>
+            path: ./
+            prune: true
+            wait: true
+            timeout: 15m
+            postBuild:
+              substitute:
+                FUNCTIONS_REVISION: "<< inputs.sha | trunc 12 | quote >>"
+                FUNCTIONS_ARCHIVE_URL: http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/functions-code-<< inputs.sha >>/<< inputs.sha >>.tar.gz

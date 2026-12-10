@@ -11,14 +11,29 @@ metadata:
   namespace: fission-functions
 rules:
   - apiGroups: [fission.io]
-    resources: [packages, functions]
+    resources: [packages, functions, httptriggers, timetriggers, messagequeuetriggers, kuberneteswatchtriggers]
     verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [fission.io]
+    resources: [environments]
+    verbs: [get, list, watch]
   - apiGroups: [fluxcd.controlplane.io]
     resources: [resourcesets]
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [fluxcd.controlplane.io]
     resources: [resourcesetinputproviders]
     verbs: [get, list, watch]
+  - apiGroups: [source.toolkit.fluxcd.io]
+    resources: [gitrepositories]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [kustomize.toolkit.fluxcd.io]
+    resources: [kustomizations]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [postgresql.cnpg.io]
+    resources: [clusters]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [objectbucket.io]
+    resources: [objectbucketclaims]
+    verbs: [get, list, watch, create, update, patch, delete]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -33,3 +48,27 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: fission-gitops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fission-functions-routing
+  namespace: fission
+rules:
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fission-functions-routing
+  namespace: fission
+subjects:
+  - kind: ServiceAccount
+    name: fission-gitops
+    namespace: fission-functions
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: fission-functions-routing

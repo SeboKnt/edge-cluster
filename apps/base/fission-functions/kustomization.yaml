@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - rbac.yaml
   - python-env.yaml
+  - source-build.yaml
 
