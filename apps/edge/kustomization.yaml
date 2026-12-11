@@ -4,6 +4,7 @@ resources:
   #- ./hermes
   - ./ingress
   - ./nextcloud
+  - ./timelinize
   # - ./immich
   - ./homeassistant
   - ./owntrack

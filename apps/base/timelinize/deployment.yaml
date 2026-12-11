@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timelinize
+  namespace: timelinize
+  labels:
+    app: timelinize
+    app.kubernetes.io/name: timelinize
+    app.kubernetes.io/instance: timelinize
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: timelinize
+  template:
+    metadata:
+      labels:
+        app: timelinize
+        app.kubernetes.io/name: timelinize
+        app.kubernetes.io/instance: timelinize
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: timelinize
+          image: ghcr.io/timelinize/timelinize:v0.0.28
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TLZ_ADMIN_ADDR
+              value: "0.0.0.0:12002"
+            - name: TLZ_ORIGIN
+              value: "https://timelinize.edge.youngandhungry.org"
+          ports:
+            - name: http
+              containerPort: 12002
+              protocol: TCP
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: repo
+              mountPath: /repo
+            - name: imports
+              mountPath: /import
+            - name: config
+              mountPath: /app/.config/timelinize
+            - name: cache
+              mountPath: /app/.cache
+            - name: cache
+              mountPath: /app/.local
+              subPath: local
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: repo
+          persistentVolumeClaim:
+            claimName: timelinize-repo
+        - name: imports
+          persistentVolumeClaim:
+            claimName: timelinize-import
+        - name: config
+          persistentVolumeClaim:
+            claimName: timelinize-config
+        - name: cache
+          emptyDir:
+            sizeLimit: 10Gi
+        - name: tmp
+          emptyDir: {}

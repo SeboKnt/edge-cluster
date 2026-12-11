@@ -1,0 +1,12 @@
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: timelinize-daily
+  namespace: velero
+spec:
+  schedule: "0 13 * * *"
+  template:
+    includedNamespaces:
+      - timelinize
+    snapshotVolumes: true
+    ttl: 2232h
