@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - ollama.yaml
   - openwebui.yaml
+  - openwebui-pipelines-1replica.yaml
 configMapGenerator:
   - name: llama-helm-values
     namespace: llama
