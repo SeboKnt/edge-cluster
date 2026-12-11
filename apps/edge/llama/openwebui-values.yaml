@@ -11,4 +11,6 @@ persistence:
   storageClass: longhorn-1replica
 
 pipelines:
-  replicaCount: 0
+  replicaCount: 1
+  persistence:
+    existingClaim: openwebui-pipelines-1replica
