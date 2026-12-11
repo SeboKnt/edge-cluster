@@ -5,6 +5,7 @@ resources:
   - ./timelinize.yaml
   # - ./immich.yaml  # vorbereitet
   - ./homeassistant.yaml
+  - ./homepage.yaml
   - ./owntrack.yaml
   - ./owntrack-web.yaml
   - ./keycloak-oidc-callback.yaml
