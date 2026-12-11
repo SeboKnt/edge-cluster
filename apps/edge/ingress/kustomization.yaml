@@ -16,3 +16,4 @@ resources:
   #- ./holmes.yaml
   - ./forgejo.yaml
   - ./keycloak.yaml
+  - ./nexus.yaml

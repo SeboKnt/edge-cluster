@@ -13,5 +13,5 @@ spec:
   - "nexus.edge.youngandhungry.org"
   rules:
   - backendRefs:
-    - name: nexus-nexus-repository-manager
+    - name: nexus
       port: 8081

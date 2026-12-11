@@ -14,19 +14,20 @@ metadata:
   namespace: cattle-logging-system
 spec:
   interval: 2h
+  timeout: 15m
+  dependsOn:
+    - name: rancher-logging-crd
   chart:
     spec:
       chart: rancher-logging
-      version: '105.0.0+up4.8.0' # Entspricht in etwa der Rancher 2.9/2.10 Version
+      version: '110.0.1+up4.10.0-rancher.24'
       sourceRef:
         kind: HelmRepository
         name: rancher-charts
         namespace: cattle-logging-system
-  install:
-    disableWait: true
-  upgrade:
-    disableWait: true
   values:
+    # k3s03 is the systemd node and stores persistent journals here.
+    systemdLogPath: /var/log/journal
     additionalLoggingSources:
       rke2:
         enabled: true

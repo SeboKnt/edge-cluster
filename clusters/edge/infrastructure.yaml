@@ -34,7 +34,7 @@ metadata:
 spec:
   interval: 5m
   retryInterval: 1m
-  timeout: 5m
+  timeout: 15m
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -45,6 +45,22 @@ spec:
       kind: HelmRelease
       name: system-upgrade-controller
       namespace: cattle-system
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: cloudnative-pg
+      namespace: cnpg-system
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: sealed-secrets
+      namespace: kube-system
+    - apiVersion: helm.toolkit.fluxcd.io/v2beta1
+      kind: HelmRelease
+      name: rancher-logging
+      namespace: cattle-logging-system
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: loki
+      namespace: logging
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

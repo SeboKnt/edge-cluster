@@ -4,3 +4,13 @@ resources:
   - namespace.yaml
   - rancher-logging-crd.yaml
   - rancher-logging.yaml
+  - loki.yaml
+configMapGenerator:
+  - name: loki-values
+    namespace: logging
+    files:
+      - values.yaml=loki-values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled

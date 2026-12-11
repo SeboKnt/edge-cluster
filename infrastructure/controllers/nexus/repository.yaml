@@ -1,0 +1,10 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: nexus3
+  namespace: nexus
+spec:
+  interval: 12h
+  url: oci://ghcr.io/stevehipwell/helm-charts/nexus3
+  ref:
+    tag: 5.27.0

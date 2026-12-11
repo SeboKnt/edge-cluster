@@ -1,12 +1,3 @@
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
-metadata:
-  name: sonatype
-  namespace: nexus
-spec:
-  interval: 24h
-  url: https://sonatype.github.io/helm3-charts/
----
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -14,14 +5,16 @@ metadata:
   namespace: nexus
 spec:
   interval: 30m
-  chart:
-    spec:
-      chart: nexus-repository-manager
-      sourceRef:
-        kind: HelmRepository
-        name: sonatype
-        namespace: nexus
-      interval: 12h
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: nexus3
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   valuesFrom:
     - kind: ConfigMap
       name: nexus-values

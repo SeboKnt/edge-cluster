@@ -9,7 +9,7 @@ resources:
   - ./cloudnative-pg
   - ./forgejo
   - ./flux-operator
-  #- ./logging
+  - ./logging
   - ./longhorn
   - ./monitoring
   - ./nginx-ingress
@@ -23,7 +23,7 @@ resources:
   - ./keycloak
   #- ./harbor
   #- ./rancher
-  #- ./nexus
+  - ./nexus
   - ./system-upgrade
 
 patches:

@@ -1,35 +1,52 @@
-nexus:
-  env:
-    - name: DB_USERNAME
-      valueFrom:
-        secretKeyRef:
-          name: nexus-db-secret
-          key: username
-    - name: DB_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: nexus-db-secret
-          key: password
-    - name: INSTALL4J_ADD_VM_PARAMS
-      value: |-
-        -Xms2703M -Xmx2703M
-        -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=4
-        -XX:+UseCGroupMemoryLimitForHeap
-        -Djava.util.prefs.userRoot=/nexus-data/javaprefs
-        -Dnexus.datastore.enabled=true
-        -Dnexus.datastore.nexus.jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
-        -Dnexus.datastore.nexus.username=$(DB_USERNAME)
-        -Dnexus.datastore.nexus.password=$(DB_PASSWORD)
-    - name: NEXUS_SECURITY_RANDOMPASSWORD
-      value: "true"
-  docker:
-    enabled: true
-    registries:
-      - port: 5000
-        secretName: ""
+fullnameOverride: nexus
+replicas: 1
+
+service:
+  type: ClusterIP
+  port: 8081
+  additionalPorts:
+    - name: docker
+      port: 5000
+      containerPort: 5000
+
 ingress:
   enabled: false
+
 persistence:
   enabled: true
+  accessMode: ReadWriteOnce
   storageClass: ceph-block
-  storageSize: 100Gi
+  size: 200Gi
+  retainDeleted: true
+  retainScaled: true
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 5Gi
+  limits:
+    cpu: "2"
+    memory: 6Gi
+
+install4jAddVmParams: >-
+  -Xms2G -Xmx2G -XX:MaxDirectMemorySize=2G
+  -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=2
+  -Djava.util.prefs.userRoot=/nexus-data/javaprefs
+  -Dnexus.datastore.enabled=true
+  -Dnexus.datastore.nexus.jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
+  -Dnexus.datastore.nexus.username=$(DB_USERNAME)
+  -Dnexus.datastore.nexus.password=$(DB_PASSWORD)
+
+env:
+  - name: DB_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: nexus-db-secret
+        key: username
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: nexus-db-secret
+        key: password
+  - name: NEXUS_SECURITY_RANDOMPASSWORD
+    value: "true"
