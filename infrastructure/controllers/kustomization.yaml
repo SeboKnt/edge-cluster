@@ -22,7 +22,7 @@ resources:
   - ./fission
   - ./keycloak
   #- ./harbor
-  #- ./rancher
+  - ./rancher
   - ./nexus
   - ./system-upgrade
 

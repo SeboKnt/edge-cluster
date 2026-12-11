@@ -5,7 +5,7 @@ metadata:
   namespace: cattle-system
 spec:
   interval: 24h
-  url: https://releases.rancher.com/server-charts/latest
+  url: https://releases.rancher.com/server-charts/stable
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -17,15 +17,26 @@ spec:
   chart:
     spec:
       chart: rancher
+      version: "2.16.0"
       sourceRef:
         kind: HelmRepository
         name: rancher
         namespace: cattle-system
       interval: 12h
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   values:
     hostname: rancher.edge.youngandhungry.org
     replicas: 1
     bootstrapPassword: "change-me-later"
+    tls: external
+    networkExposure:
+      type: none
     ingress:
       enabled: false
-    tls: external
+    customLogos:
+      storageClass: longhorn-1replica

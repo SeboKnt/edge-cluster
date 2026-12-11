@@ -18,3 +18,4 @@ resources:
   - ./forgejo.yaml
   - ./keycloak.yaml
   - ./nexus.yaml
+  - ./rancher.yaml
