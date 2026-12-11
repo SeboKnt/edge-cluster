@@ -5,6 +5,7 @@ resources:
   - s3.yaml
   - db.yaml
   - db-1replica.yaml
+  - nextcloud-1replica.yaml
   - velero.yaml
 configMapGenerator:
   - name: nextcloud-values
