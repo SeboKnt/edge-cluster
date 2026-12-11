@@ -4,6 +4,8 @@ kind: HelmRelease
 metadata:
   name: nextcloud
   namespace: nextcloud
+  annotations:
+    kustomize.toolkit.fluxcd.io/reconcile: enabled
 spec:
   releaseName: nextcloud
   chart:
