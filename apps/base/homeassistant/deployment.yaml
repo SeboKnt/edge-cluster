@@ -43,11 +43,18 @@ spec:
           env:
             - name: TZ
               value: Europe/Berlin
-            - name: RECORDER_DB_URL
+            - name: RECORDER_DB_USER
               valueFrom:
                 secretKeyRef:
-                  name: homeassistant-db-app
-                  key: uri
+                  name: homeassistant-db-secret
+                  key: username
+            - name: RECORDER_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-db-secret
+                  key: password
+            - name: RECORDER_DB_URL
+              value: "postgresql://$(RECORDER_DB_USER):$(RECORDER_DB_PASSWORD)@homeassistant-db-rw.homeassistant.svc.cluster.local:5432/homeassistant"
           volumeMounts:
             - name: config
               mountPath: /config
