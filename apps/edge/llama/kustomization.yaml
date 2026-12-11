@@ -5,7 +5,6 @@ resources:
   - namespace.yaml
   - ollama.yaml
   - ollama-1replica.yaml
-  - retired-source-pvcs.yaml
   - openwebui.yaml
   - openwebui-pipelines-1replica.yaml
 configMapGenerator:
