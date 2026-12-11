@@ -15,3 +15,7 @@ spec:
   - backendRefs:
     - name: owntrack
       port: 8083
+    matches:
+    - path:
+        type: Exact
+        value: /pub

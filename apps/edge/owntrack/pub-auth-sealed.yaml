@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: owntrack-pub-auth
+  namespace: owntrack
+spec:
+  encryptedData:
+    .htpasswd: AgCgyYo/bY+MPhg426Zg4gZSbaNL1VeOqY63cXsf/+pPbINxbarQoljI6f2tEx0F0bn9V3PzYEmY3iecB5m8E9Emwd5j1vW7LeA74XiJxj9b7g8F3DPSrdMz2f+OCEC1JWUv9uxdP5zMC86wQQdqAMS1hcO14TSoEWHmFwt2MKp/5g18t+19Ha1t/myxuDpOhHF81TQsxWgK4rxBxH8yemtdvjwi8TXW41uQ9yMiMREhQLYZnlhHJmoLiKxo0JrjMQG12KfwO6r998W8SgvGXT+OrXyGdNOfFU3tR8M2h6WgVplEpyIVGkVRvVVNKnIjPZTmacGrmHL5dTwFXFRqeE4Bg9Jb+Qr/VUcNSmvr9YKXYyEKH+FNaRM1hHaLNVXC0oTq0yY9Up0C7v2AHlNu4fyodvCoTWdoMBpLxAhSEIzFoqLV9HM1gU5IeJcXRa0DHfbvlVxiPwE5xf9fWH+SHRvSPPJ+G8vnddYOH9ZOGwhwG//vJfThg5jn0NNFECW8Lg3hW1fl91J0YglN25nV+z68qEpUgfqI3ZNp1yPsFyerjLBQf1GMP91CwB21wDxSoMe6VvbmOg/GyFbKhlglhGVBxnSgQmNPY9/Cln/hFPAodgxEr/XPEKZPeJI79Jl/yMiwoQm40/6zT2ha9rQcBE5TegZ/4wb138OyJ7HqY+yLnNPbBQqW/urt+BQfOGRq9+7HKdFSSW6o4pY531JXVuOgItacFHEiv20ZrcPax3ILqVCBIMUMIAy4dVVtNw==
+  template:
+    metadata:
+      name: owntrack-pub-auth
+      namespace: owntrack

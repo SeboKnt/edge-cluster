@@ -14,7 +14,7 @@ spec:
     clientID: oauth2-proxy
     clientSecret:
       name: keycloak-oidc-client
-    redirectURL: https://cloud.edge.youngandhungry.org/oauth2/callback
+    redirectURL: https://sso.edge.youngandhungry.org/oauth2/callback
     logoutPath: /oauth2/logout
     cookieDomain: edge.youngandhungry.org
     scopes:
