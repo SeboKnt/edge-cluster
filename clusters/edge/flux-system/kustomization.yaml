@@ -9,3 +9,4 @@ patchesStrategicMerge:
   - patches/kustomize-controller-resources.yaml
   - patches/notification-controller-resources.yaml
   - patches/source-controller-resources.yaml
+  - patches/namespace-audit.yaml

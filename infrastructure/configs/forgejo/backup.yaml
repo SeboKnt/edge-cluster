@@ -1,0 +1,46 @@
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: forgejo-postgresql-backup
+driver: driver.longhorn.io
+deletionPolicy: Retain
+parameters:
+  type: bak
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: forgejo-db-daily
+  namespace: forgejo
+spec:
+  schedule: "0 0 1 * * *"
+  backupOwnerReference: none
+  cluster:
+    name: forgejo-db
+  method: volumeSnapshot
+  online: false
+---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: forgejo-velero-snapshot
+driver: driver.longhorn.io
+deletionPolicy: Delete
+parameters:
+  type: snap
+---
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: forgejo-daily
+  namespace: velero
+spec:
+  schedule: "0 3 * * *"
+  template:
+    includedNamespaces:
+      - forgejo
+    storageLocation: omv
+    snapshotVolumes: true
+    snapshotMoveData: true
+    defaultVolumesToFsBackup: false
+    ttl: 720h

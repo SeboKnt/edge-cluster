@@ -1,0 +1,108 @@
+image:
+  tag: 15.0.13
+  rootless: true
+replicaCount: 1
+strategy:
+  type: Recreate
+persistence:
+  enabled: true
+  create: false
+  claimName: forgejo-data
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+deployment:
+  terminationGracePeriodSeconds: 600
+  env:
+  - name: PGSSLROOTCERT
+    value: "/etc/postgresql-ca/ca.crt"
+extraVolumes:
+- name: postgresql-ca
+  secret:
+    secretName: forgejo-db-ca
+extraInitVolumeMounts:
+- name: postgresql-ca
+  mountPath: "/etc/postgresql-ca"
+  readOnly: true
+extraContainerVolumeMounts:
+- name: postgresql-ca
+  mountPath: "/etc/postgresql-ca"
+  readOnly: true
+gitea:
+  admin:
+    email: seboknt@users.noreply.github.com
+    passwordMode: initialOnlyNoReset
+    username: forgejo_admin
+  additionalConfigFromEnvs:
+  - name: FORGEJO__database__USER
+    valueFrom:
+      secretKeyRef:
+        name: forgejo-db-app
+        key: username
+  - name: FORGEJO__database__PASSWD
+    valueFrom:
+      secretKeyRef:
+        name: forgejo-db-app
+        key: password
+  config:
+    APP_NAME: Forgejo · GitHub backup
+    server:
+      DOMAIN: forgejo.edge.youngandhungry.org
+      ROOT_URL: https://forgejo.edge.youngandhungry.org/
+      PROTOCOL: http
+      HTTP_PORT: 3000
+      DISABLE_SSH: true
+      LFS_START_SERVER: true
+    database:
+      DB_TYPE: postgres
+      HOST: forgejo-db-rw.forgejo.svc.cluster.local:5432
+      NAME: forgejo
+      SSL_MODE: verify-full
+    service:
+      DISABLE_REGISTRATION: true
+      REQUIRE_SIGNIN_VIEW: true
+    security:
+      INSTALL_LOCK: true
+    session:
+      COOKIE_SECURE: true
+    repository:
+      DEFAULT_PRIVATE: private
+      FORCE_PRIVATE: true
+    migrations:
+      ALLOWED_DOMAINS: github.com,*.github.com,*.githubusercontent.com
+      ALLOW_LOCALNETWORKS: false
+    mirror:
+      ENABLED: true
+      DISABLE_NEW_PUSH: true
+      DEFAULT_INTERVAL: 1h
+      MIN_INTERVAL: 10m
+    queue:
+      TYPE: level
+    actions:
+      ENABLED: false
+  startupProbe:
+    enabled: true
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    failureThreshold: 60
+test:
+  enabled: false

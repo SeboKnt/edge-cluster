@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-db
+  namespace: immich
+spec:
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/daily-backup: enabled
+  instances: 1
+  imageName: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0
+  storage:
+    size: 10Gi
+    storageClass: longhorn-1replica
+  postgresql:
+    shared_preload_libraries:
+      - "vchord.so"
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      secret:
+        name: immich-db-secret
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+        - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: immich-db-secret
+  namespace: immich
+type: Opaque
+stringData:
+  username: immich
+  password: change-me-before-deploy

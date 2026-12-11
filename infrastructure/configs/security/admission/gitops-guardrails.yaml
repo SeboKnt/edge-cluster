@@ -1,0 +1,61 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: edge-gitops-guardrails
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [namespaces, services]
+      - apiGroups: [networking.k8s.io]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [networkpolicies]
+      - apiGroups: [cilium.io]
+        apiVersions: [v2]
+        operations: [CREATE, UPDATE, DELETE]
+        resources: [ciliumnetworkpolicies, ciliumclusterwidenetworkpolicies]
+  variables:
+    - name: gitopsOrAdmin
+      expression: >-
+        request.userInfo.username in [
+          'system:serviceaccount:flux-system:kustomize-controller',
+          'system:serviceaccount:flux-system:helm-controller'
+        ] || request.userInfo.groups.exists(group, group == 'system:masters')
+    - name: protectedLabels
+      expression: >-
+        ['pod-security.kubernetes.io/enforce', 'pod-security.kubernetes.io/enforce-version',
+         'pod-security.kubernetes.io/audit', 'pod-security.kubernetes.io/audit-version',
+         'pod-security.kubernetes.io/warn', 'pod-security.kubernetes.io/warn-version',
+         'security.edge.youngandhungry.org/profile', 'security.edge.youngandhungry.org/network']
+    - name: labelsBefore
+      expression: "oldObject != null && has(oldObject.metadata.labels) ? oldObject.metadata.labels : {}"
+    - name: labelsAfter
+      expression: "object != null && has(object.metadata.labels) ? object.metadata.labels : {}"
+  validations:
+    - expression: >-
+        request.resource.resource != 'namespaces' || variables.gitopsOrAdmin ||
+        (request.operation != 'DELETE' && variables.protectedLabels.all(key,
+          (key in variables.labelsBefore) == (key in variables.labelsAfter) &&
+          (!(key in variables.labelsBefore) || variables.labelsBefore[key] == variables.labelsAfter[key])))
+      message: "Sicherheitslabels und Namespace-Löschung über den geprüften GitOps-/Admin-Pfad verwalten."
+    - expression: >-
+        !(request.resource.resource in ['networkpolicies', 'ciliumnetworkpolicies', 'ciliumclusterwidenetworkpolicies']) ||
+        variables.gitopsOrAdmin
+      message: "Netzwerk-Sicherheitsregeln über GitOps verwalten; nötige Operator-Identitäten vor Enforce freigeben."
+    - expression: >-
+        request.resource.resource != 'services' || request.operation == 'DELETE' ||
+        !has(object.spec.type) || !(object.spec.type in ['NodePort', 'LoadBalancer']) ||
+        object.metadata.namespace in ['kube-system', 'ingress-nginx', 'envoy-gateway-system']
+      message: "NodePort/LoadBalancer nur für die vorgesehenen Ingress-Namensräume; Apps über den gemeinsamen Gateway veröffentlichen."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: edge-gitops-guardrails
+spec:
+  policyName: edge-gitops-guardrails
+  validationActions: [Audit, Warn]

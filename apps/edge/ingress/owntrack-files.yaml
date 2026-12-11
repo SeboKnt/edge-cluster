@@ -8,6 +8,7 @@ spec:
   parentRefs:
   - name: shared-gateway
     namespace: kube-system
+    sectionName: https
   hostnames:
   - "owntrack-files.edge.youngandhungry.org"
   rules:

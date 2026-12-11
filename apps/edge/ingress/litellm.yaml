@@ -45,24 +45,3 @@ spec:
     backendRefs:
     - name: litellm-litellm
       port: 4000
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: litellm-https-redirect
-  namespace: litellm
-spec:
-  parentRefs:
-  - name: shared-gateway
-    namespace: kube-system
-    sectionName: http
-  hostnames:
-  - ai.edge.youngandhungry.org
-  - llama.edge.youngandhungry.org
-  - litellm.edge.youngandhungry.org
-  rules:
-  - filters:
-    - type: RequestRedirect
-      requestRedirect:
-        scheme: https
-        statusCode: 301

@@ -6,6 +6,8 @@ metadata:
   namespace: homeassistant
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: homeassistant
@@ -14,15 +16,79 @@ spec:
       labels:
         app: homeassistant
     spec:
-      containers:
-        - name: homeassistant
-          image: ghcr.io/home-assistant/home-assistant:stable
+      initContainers:
+        - name: init-config
+          image: busybox:1.37
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - /scripts/init-config.sh
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: config-template
+              mountPath: /config-template
+              readOnly: true
+            - name: init-scripts
+              mountPath: /scripts
+              readOnly: true
+      containers:
+        - name: homeassistant
+          image: ghcr.io/home-assistant/home-assistant:stable
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8123
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: RECORDER_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-db-app
+                  key: uri
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8123
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8123
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
       volumes:
         - name: config
           persistentVolumeClaim:
             claimName: homeassistant-pvc
+        - name: config-template
+          configMap:
+            name: homeassistant-config
+            items:
+              - key: configuration.yaml
+                path: configuration.yaml
+        - name: init-scripts
+          configMap:
+            name: homeassistant-config
+            defaultMode: 0555
+            items:
+              - key: init-config.sh
+                path: init-config.sh

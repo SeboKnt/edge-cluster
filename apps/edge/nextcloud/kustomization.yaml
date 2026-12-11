@@ -4,8 +4,13 @@ resources:
   - ../../base/nextcloud
   - s3.yaml
   - db.yaml
-  #- velero.yaml
-patches:
-  - path: values.yaml
-    target:
-      kind: HelmRelease
+  - velero.yaml
+configMapGenerator:
+  - name: nextcloud-values
+    namespace: nextcloud
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled

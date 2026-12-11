@@ -3,3 +3,12 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - helm.yaml
+configMapGenerator:
+  - name: nexus-values
+    namespace: nexus
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled

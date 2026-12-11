@@ -21,35 +21,6 @@ spec:
     remediation:
       retries: 3
     crds: CreateReplace
-  values:
-    kubectl:
-      image:
-        repository: bitnami/kubectl
-        tag: latest
-        pullPolicy: IfNotPresent
-    initContainers:
-    - name: velero-plugin-for-aws
-      image: velero/velero-plugin-for-aws
-      imagePullPolicy: IfNotPresent
-      volumeMounts:
-      - mountPath: /target
-        name: plugins
-    configuration:
-      features: EnableCSI
-      backupStorageLocation: []
-      volumeSnapshotLocation: []
-    metrics:
-      enabled: true
-      serviceMonitor:
-        enabled: true
-    deployNodeAgent: true
-    nodeAgent:
-      disableHostPath: true
-      nodeSelector:
-        kubernetes.io/hostname: k3s04
-      resources:
-        requests:
-          cpu: 50m
-          memory: 128Mi
-        limits:
-          memory: 512Mi
+  valuesFrom:
+    - kind: ConfigMap
+      name: velero-values

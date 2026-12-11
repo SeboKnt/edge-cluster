@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: security-admission-audit
+  namespace: flux-system
+spec:
+  suspend: true
+  interval: 10m
+  timeout: 2m
+  dependsOn:
+    - name: infra-configs
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infrastructure/configs/security/admission
+  prune: true
+  wait: true

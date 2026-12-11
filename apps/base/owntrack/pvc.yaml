@@ -6,6 +6,7 @@ metadata:
   namespace: owntrack
   annotations:
     velero.io/csi-volumesnapshot-class: owntrack-velero-snapshot
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     recurring-job.longhorn.io/daily-backup: enabled
     backup.velero.io/owntrack-volume: "true"
@@ -22,8 +23,8 @@ spec:
 #metadata:
 #  name: loki-data
 #  namespace: owntrack
-  annotations:
-    velero.io/csi-volumesnapshot-class: owntrack-velero-snapshot
+#  annotations:
+#    velero.io/csi-volumesnapshot-class: owntrack-velero-snapshot
 #spec:
 #  accessModes:
 #    - ReadWriteOnce

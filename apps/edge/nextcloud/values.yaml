@@ -1,122 +1,128 @@
-apiVersion: helm.toolkit.fluxcd.io/v2
-kind: HelmRelease
-metadata:
+image:
+  tag: 35.0.3-apache
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 90
+nextcloud:
+  host: cloud.edge.youngandhungry.org
+  #username: admin
+  #password: changeme
+  ## Use an existing secret
+  existingSecret:
+    enabled: false
+    # secretName: nameofsecret
+    usernameKey: nextcloud-username
+    passwordKey: nextcloud-password
+    tokenKey: ""
+    smtpUsernameKey: smtp-username
+    smtpPasswordKey: smtp-password
+    smtpHostKey: smtp-host
+  trusted_domains:
+    - cloud.edge.youngandhungry.org
+  configs:
+    previews.config.php: |-
+      <?php
+      $CONFIG = array (
+        'enable_previews' => true,
+        'enabledPreviewProviders' => array (
+          'OC\\Preview\\PNG',
+          'OC\\Preview\\JPEG',
+          'OC\\Preview\\GIF',
+          'OC\\Preview\\BMP',
+          'OC\\Preview\\HEIC',
+          'OC\\Preview\\MP4',
+          'OC\\Preview\\MOV',
+          'OC\\Preview\\MKV',
+          'OC\\Preview\\MP3',
+          'OC\\Preview\\TXT',
+          'OC\\Preview\\MarkDown',
+          'OC\\Preview\\OpenDocument',
+          'OC\\Preview\\Krita',
+          'OC\\Preview\\XBitmap'
+        ),
+      );
+  objectStore:
+    s3:
+      enabled: false
+      legacyAuth: false
+      host: "rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local"
+      ssl: false
+      port: "8080"
+      region: "eu-west-1"
+      bucket: "ceph-bkt"
+      usePathStyle: true
+      existingSecret: "ceph-bucket"
+      secretKeys:
+        accessKey: "AWS_ACCESS_KEY_ID"
+        secretKey: "AWS_SECRET_ACCESS_KEY"
+
+podSecurityContext:
+  fsGroupChangePolicy: "OnRootMismatch"
+
+internalDatabase:
+  enabled: false
   name: nextcloud
-  namespace: nextcloud
-  annotations:
-    kustomize.toolkit.fluxcd.io/reconcile: enabled
-spec:
-  timeout: 20m
-  chart:
-    spec:
-      version: "9.4.6"
-  values:
-    image:
-      tag: 35.0.3-apache
-    # Allow startup migrations to finish before liveness probes can restart PHP.
-    startupProbe:
-      enabled: true
-      initialDelaySeconds: 30
-      periodSeconds: 10
-      timeoutSeconds: 5
-      failureThreshold: 90
-    nextcloud:
-      host: cloud.edge.youngandhungry.org
-      #username: admin
-      #password: changeme
-      ## Use an existing secret
-      existingSecret:
-        enabled: false
-        # secretName: nameofsecret
-        usernameKey: nextcloud-username
-        passwordKey: nextcloud-password
-        tokenKey: ""
-        smtpUsernameKey: smtp-username
-        smtpPasswordKey: smtp-password
-        smtpHostKey: smtp-host
-      trusted_domains:
-        - cloud.edge.youngandhungry.org
-      objectStore:
-        s3:
-          enabled: false
-          legacyAuth: false
-          host: "rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local"
-          ssl: false
-          port: "8080"
-          region: "eu-west-1"
-          bucket: "ceph-bkt"
-          usePathStyle: true
-          existingSecret: "ceph-bucket"
-          secretKeys:
-            accessKey: "AWS_ACCESS_KEY_ID"
-            secretKey: "AWS_SECRET_ACCESS_KEY"
 
-    podSecurityContext:
-      fsGroupChangePolicy: "OnRootMismatch"
+externalDatabase:
+  enabled: true
+  type: postgresql
+  host: "nextcloud-db-rw.nextcloud.svc.cluster.local"
+  user: nextcloud
+  existingSecret:
+    enabled: true
+    secretName: nextcloud-db-secret
+    usernameKey: username
+    passwordKey: password
 
-    internalDatabase:
-      enabled: false
-      name: nextcloud
+postgresql:
+  enabled: false
 
-    externalDatabase:
-      enabled: true
-      type: postgresql
-      host: "nextcloud-db-rw.nextcloud.svc.cluster.local"
-      user: nextcloud
-      existingSecret:
-        enabled: true
-        secretName: nextcloud-db-secret
-        usernameKey: username
-        passwordKey: password
+cronjob:
+  enabled: true
 
-    postgresql:
-      enabled: false
+persistence:
+  enabled: true
+  labels:
+    recurring-job.longhorn.io/daily-backup: enabled
+  storageClass: "longhorn"
+  annotations: {}
+  accessMode: ReadWriteOnce
+  size: 8Gi
+  ## Use an additional pvc for the data directory rather than a subpath of the default PVC
+  ## Useful to store data on a different storageClass (e.g. on slower disks)
+  nextcloudData:
+    enabled: false
+    annotations: {}
+    storageClass: "longhorn-1replica"
+    accessMode: ReadWriteOnce
+    size: 10Gi
 
-    cronjob:
-      enabled: true
-
+redis:
+  enabled: true
+  architecture: standalone
+  image:
+    repository: bitnamilegacy/redis
+  auth:
+    enabled: true
+    password: 'changeme'
+    # name of an existing secret with Redis® credentials (instead of auth.password), must be created ahead of time
+    existingSecret: ""
+    # Password key to be retrieved from existing secret
+    existingSecretPasswordKey: ""
+  global:
+    storageClass: "longhorn-1replica"
+  master:
     persistence:
-      # Nextcloud Data (/var/www/html)
-      enabled: true
-      labels:
-        recurring-job.longhorn.io/daily-backup: enabled
-      storageClass: "longhorn"
-      annotations: {}
-      accessMode: ReadWriteOnce
-      size: 8Gi
-      ## Use an additional pvc for the data directory rather than a subpath of the default PVC
-      ## Useful to store data on a different storageClass (e.g. on slower disks)
-      nextcloudData:
-        enabled: false
-        annotations: {}
-        storageClass: "longhorn-1replica"
-        accessMode: ReadWriteOnce
-        size: 10Gi
+      enabled: false
 
-    redis:
-      enabled: true
-      architecture: standalone
-      image:
-        repository: bitnamilegacy/redis
-      auth:
-        enabled: true
-        password: 'changeme'
-        # name of an existing secret with Redis® credentials (instead of auth.password), must be created ahead of time
-        existingSecret: ""
-        # Password key to be retrieved from existing secret
-        existingSecretPasswordKey: ""
-      # Since Redis is used for caching only, you might want to use a storageClass with different reclaim policy and backup settings
-      global:
-        storageClass: "longhorn-1replica"
-      master:
-        persistence:
-          enabled: false
+imaginary:
+  enabled: true
 
-    imaginary:
-      enabled: true
+metrics:
+  enabled: true
 
-    metrics:
-      enabled: true
-
-    nodeSelector:
-      kubernetes.io/hostname: k3s01
+nodeSelector:
+  kubernetes.io/hostname: k3s01

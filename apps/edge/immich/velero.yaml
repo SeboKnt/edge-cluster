@@ -1,0 +1,12 @@
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: immich-daily
+  namespace: velero
+spec:
+  schedule: "30 12 * * *"
+  template:
+    includedNamespaces:
+      - immich
+    snapshotVolumes: true
+    ttl: 2232h

@@ -1,0 +1,35 @@
+nexus:
+  env:
+    - name: DB_USERNAME
+      valueFrom:
+        secretKeyRef:
+          name: nexus-db-secret
+          key: username
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: nexus-db-secret
+          key: password
+    - name: INSTALL4J_ADD_VM_PARAMS
+      value: |-
+        -Xms2703M -Xmx2703M
+        -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=4
+        -XX:+UseCGroupMemoryLimitForHeap
+        -Djava.util.prefs.userRoot=/nexus-data/javaprefs
+        -Dnexus.datastore.enabled=true
+        -Dnexus.datastore.nexus.jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
+        -Dnexus.datastore.nexus.username=$(DB_USERNAME)
+        -Dnexus.datastore.nexus.password=$(DB_PASSWORD)
+    - name: NEXUS_SECURITY_RANDOMPASSWORD
+      value: "true"
+  docker:
+    enabled: true
+    registries:
+      - port: 5000
+        secretName: ""
+ingress:
+  enabled: false
+persistence:
+  enabled: true
+  storageClass: ceph-block
+  storageSize: 100Gi

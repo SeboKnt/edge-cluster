@@ -7,10 +7,11 @@ resources:
   #- ./capacitor
   - ./cert-manager
   - ./cloudnative-pg
+  - ./forgejo
   - ./flux-operator
   #- ./logging
   - ./longhorn
-  #- ./monitoring
+  - ./monitoring
   - ./nginx-ingress
   - ./nvidia-device-plugin
   - ./rook
@@ -23,3 +24,31 @@ resources:
   #- ./harbor
   #- ./rancher
   #- ./nexus
+  - ./system-upgrade
+
+patches:
+  - target:
+      kind: Namespace
+    patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: audit-target
+        labels:
+          security.edge.youngandhungry.org/profile: infrastructure
+          pod-security.kubernetes.io/audit: baseline
+          pod-security.kubernetes.io/audit-version: latest
+          pod-security.kubernetes.io/warn: baseline
+          pod-security.kubernetes.io/warn-version: latest
+  - target:
+      kind: Namespace
+      name: fission-functions
+    patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: fission-functions
+        labels:
+          security.edge.youngandhungry.org/profile: application
+          pod-security.kubernetes.io/audit: restricted
+          pod-security.kubernetes.io/warn: restricted

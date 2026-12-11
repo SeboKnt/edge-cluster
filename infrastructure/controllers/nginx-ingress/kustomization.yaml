@@ -3,3 +3,12 @@ kind: Kustomization
 resources:
   - helm.yaml
   - namespace.yaml
+configMapGenerator:
+  - name: ingress-nginx-values
+    namespace: ingress-nginx
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled

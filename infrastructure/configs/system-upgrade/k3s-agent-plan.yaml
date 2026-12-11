@@ -1,0 +1,21 @@
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: k3s-agent
+  namespace: system-upgrade
+spec:
+  channel: https://update.k3s.io/v1-release/channels/stable
+  concurrency: 1
+  cordon: true
+  prepare:
+    args:
+      - prepare
+      - k3s-server
+    image: rancher/k3s-upgrade
+  serviceAccountName: system-upgrade
+  nodeSelector:
+    matchLabels:
+      upgrade.edge.youngandhungry.org/role: agent
+      upgrade.edge.youngandhungry.org/automatic: "true"
+  upgrade:
+    image: rancher/k3s-upgrade

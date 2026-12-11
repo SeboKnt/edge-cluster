@@ -1,0 +1,28 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  interval: 30m
+  timeout: 15m
+  releaseName: forgejo
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+  dependsOn:
+  - name: cloudnative-pg
+    namespace: cnpg-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  driftDetection:
+    mode: enabled
+  valuesFrom:
+    - kind: ConfigMap
+      name: forgejo-values
+      valuesKey: values.yaml

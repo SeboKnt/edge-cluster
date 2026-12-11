@@ -1,0 +1,6 @@
+controller:
+  service:
+    type: NodePort
+    enableHttp: false
+admissionWebhooks:
+  enabled: false

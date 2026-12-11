@@ -4,3 +4,12 @@ resources:
   - helm.yaml
   - namespace.yaml
   - repo.yaml
+configMapGenerator:
+  - name: velero-values
+    namespace: velero
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled
