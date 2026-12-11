@@ -15,3 +15,4 @@ resources:
   - ./fission.yaml
   #- ./holmes.yaml
   - ./forgejo.yaml
+  - ./keycloak.yaml

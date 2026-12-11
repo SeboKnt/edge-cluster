@@ -1,0 +1,23 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: shared-gateway-oidc
+  namespace: kube-system
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-gateway
+  oidc:
+    provider:
+      issuer: https://sso.edge.youngandhungry.org/realms/edge
+    clientID: envoy-gateway
+    clientSecret:
+      name: keycloak-oidc-client
+    redirectURL: https://cloud.edge.youngandhungry.org/oauth2/callback
+    logoutPath: /oauth2/logout
+    cookieDomain: edge.youngandhungry.org
+    scopes:
+    - openid
+    - profile
+    - email

@@ -20,7 +20,7 @@ resources:
   - ./velero
   #- ./knative-operator
   - ./fission
-  #- ./keycloak
+  - ./keycloak
   #- ./harbor
   #- ./rancher
   #- ./nexus

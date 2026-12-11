@@ -13,5 +13,5 @@ spec:
   - "sso.edge.youngandhungry.org"
   rules:
   - backendRefs:
-    - name: keycloak
+    - name: keycloak-http
       port: 80

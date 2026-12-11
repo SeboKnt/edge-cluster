@@ -5,6 +5,7 @@ resources:
 - BackupStorageLocation.yaml
 - s3-secret.yaml
 - schedule.yaml
+- keycloak.yaml
 - volumesnapshotclass.yaml
 - snapshot-controller.yaml
 - owntrack-snapshotclass.yaml

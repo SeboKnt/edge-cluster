@@ -1,14 +1,13 @@
-apiVersion: source.toolkit.fluxcd.io/v1beta2
+apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
-  name: bitnami
+  name: codecentric
   namespace: keycloak
 spec:
-  type: oci
   interval: 24h
-  url: oci://registry-1.docker.io/bitnamicharts
+  url: https://codecentric.github.io/helm-charts
 ---
-apiVersion: helm.toolkit.fluxcd.io/v2beta1
+apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: keycloak
@@ -17,43 +16,81 @@ spec:
   interval: 30m
   chart:
     spec:
-      chart: keycloak
-      version: "*"
+      chart: keycloakx
+      version: 7.4.0
       sourceRef:
         kind: HelmRepository
-        name: bitnami
+        name: codecentric
         namespace: keycloak
       interval: 12h
   values:
-    global:
-      security:
-        allowInsecureImages: true
+    fullnameOverride: keycloak
     image:
-      registry: docker.io
-      repository: bitnamilegacy/keycloak
-      tag: "26.3.3-debian-12-r0"
-    auth:
-      adminUser: admin
-      adminPassword: "changeme"
-    postgresql:
-      enabled: false
-    externalDatabase:
-      host: keycloak-db-rw.keycloak.svc.cluster.local
-      user: app
+      repository: quay.io/keycloak/keycloak
+      tag: 26.8.2
+    replicas: 1
+    service:
+      type: ClusterIP
+      httpPort: 80
+    database:
+      vendor: postgres
+      hostname: keycloak-db-rw.keycloak.svc.cluster.local
+      port: 5432
       database: app
-      password: ""
-      existingSecret: "keycloak-db-app"
-      existingSecretPasswordKey: "password"
-    proxyHeaders: xforwarded
+      username: app
+      existingSecret: keycloak-db-app
+      existingSecretKey: password
+    dbchecker:
+      enabled: true
+    proxy:
+      enabled: true
+      mode: xforwarded
+      http:
+        enabled: true
+    http:
+      relativePath: /
+    extraEnv: |
+      - name: KC_HOSTNAME
+        value: https://sso.edge.youngandhungry.org
+      - name: KC_HOSTNAME_STRICT
+        value: "true"
+      - name: KC_BOOTSTRAP_ADMIN_USERNAME
+        valueFrom:
+          secretKeyRef:
+            name: keycloak-admin
+            key: username
+      - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: keycloak-admin
+            key: password
     resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
       limits:
         cpu: 1000m
         memory: 1536Mi
-      requests:
-        cpu: 500m
-        memory: 512Mi
+    extraManifests:
+      - |
+        {{ $existingSecret := lookup "v1" "Secret" .Release.Namespace "keycloak-admin" }}
+        {{ $password := randAlphaNum 32 }}
+        {{ if $existingSecret }}
+        {{ $password = index $existingSecret.data "password" | b64dec }}
+        {{ end }}
+        apiVersion: v1
+        kind: Secret
+        metadata:
+          name: keycloak-admin
+          namespace: {{ .Release.Namespace }}
+        type: Opaque
+        stringData:
+          username: admin
+          password: {{ $password | quote }}
   install:
-    crds: CreateReplace
+    remediation:
+      retries: 3
   upgrade:
-    crds: CreateReplace
+    remediation:
+      retries: 3
 
