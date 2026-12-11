@@ -1,0 +1,40 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: nextcloud-db-1replica
+  namespace: nextcloud
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.4
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/daily-backup: enabled
+  storage:
+    size: 8Gi
+    storageClass: longhorn-1replica
+  bootstrap:
+    pg_basebackup:
+      source: nextcloud-db
+      database: nextcloud
+      owner: nextcloud
+      secret:
+        name: nextcloud-db-secret
+  replica:
+    enabled: true
+    source: nextcloud-db
+  externalClusters:
+    - name: nextcloud-db
+      connectionParameters:
+        host: nextcloud-db-rw.nextcloud.svc.cluster.local
+        user: streaming_replica
+        dbname: postgres
+        sslmode: verify-full
+      sslKey:
+        name: nextcloud-db-replication
+        key: tls.key
+      sslCert:
+        name: nextcloud-db-replication
+        key: tls.crt
+      sslRootCert:
+        name: nextcloud-db-ca
+        key: ca.crt
