@@ -55,10 +55,6 @@ spec:
       namespace: kube-system
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: loki
-      namespace: logging
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
       name: falco
       namespace: security
 ---
