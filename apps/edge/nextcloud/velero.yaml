@@ -9,4 +9,6 @@ spec:
     includedNamespaces:
       - nextcloud
     snapshotVolumes: true
+    snapshotMoveData: true
+    storageLocation: omv
     ttl: 2232h # 3 Monate Aufbewahrung

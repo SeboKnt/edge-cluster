@@ -21,8 +21,6 @@ metrics:
 deployNodeAgent: true
 nodeAgent:
   disableHostPath: true
-  nodeSelector:
-    kubernetes.io/hostname: k3s04
   resources:
     requests:
       cpu: 50m
