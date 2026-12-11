@@ -8,6 +8,9 @@ startupProbe:
   failureThreshold: 90
 nextcloud:
   host: cloud.edge.youngandhungry.org
+  podSecurityContext:
+    fsGroup: 33
+    fsGroupChangePolicy: OnRootMismatch
   #username: admin
   #password: changeme
   ## Use an existing secret
@@ -58,9 +61,6 @@ nextcloud:
       secretKeys:
         accessKey: "AWS_ACCESS_KEY_ID"
         secretKey: "AWS_SECRET_ACCESS_KEY"
-
-podSecurityContext:
-  fsGroupChangePolicy: "OnRootMismatch"
 
 internalDatabase:
   enabled: false

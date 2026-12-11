@@ -42,3 +42,54 @@ data:
     else
       echo "[init-config] Existing configuration.yaml found, leaving it unchanged."
     fi
+
+    HTTP_STORAGE="$CONFIG_DIR/.storage/http"
+    if [ -f "$HTTP_STORAGE" ]; then
+      python - "$HTTP_STORAGE" <<'PY'
+    import json
+    import os
+    import shutil
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    storage = Path(sys.argv[1])
+    try:
+        document = json.loads(storage.read_text())
+    except (OSError, ValueError):
+        print("[init-config] HTTP storage is unreadable; leaving it unchanged.")
+        raise SystemExit(0)
+
+    data = document.get("data")
+    stable = data.get("stable") if isinstance(data, dict) else None
+    if not isinstance(stable, dict):
+        print("[init-config] HTTP storage format is unsupported; leaving it unchanged.")
+        raise SystemExit(0)
+
+    trusted_proxies = ["10.42.0.0/16"]
+    if (
+        stable.get("use_x_forwarded_for") is True
+        and stable.get("trusted_proxies") == trusted_proxies
+    ):
+        raise SystemExit(0)
+
+    backup = storage.parent.parent / "http.storage.before-proxy-fix"
+    if not backup.exists():
+        shutil.copy2(storage, backup)
+
+    stable["use_x_forwarded_for"] = True
+    stable["trusted_proxies"] = trusted_proxies
+    pending = data.get("pending")
+    if isinstance(pending, dict):
+        pending["use_x_forwarded_for"] = True
+        pending["trusted_proxies"] = trusted_proxies
+
+    file_descriptor, temporary = tempfile.mkstemp(dir=storage.parent, prefix=".http-")
+    with os.fdopen(file_descriptor, "w") as stream:
+        json.dump(document, stream, indent=2)
+        stream.write("\n")
+    os.chmod(temporary, storage.stat().st_mode)
+    os.replace(temporary, storage)
+    print("[init-config] Enabled the cluster gateway as a trusted proxy.")
+    PY
+    fi
