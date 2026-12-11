@@ -3,3 +3,12 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - falco.yaml
+configMapGenerator:
+  - name: falco-values
+    namespace: security
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled

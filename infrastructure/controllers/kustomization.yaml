@@ -16,7 +16,7 @@ resources:
   - ./nvidia-device-plugin
   - ./rook
   - ./sealed-secret
-  #- ./security
+  - ./security
   - ./velero
   #- ./knative-operator
   - ./fission

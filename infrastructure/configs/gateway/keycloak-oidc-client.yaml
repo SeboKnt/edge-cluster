@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: keycloak-oidc-client
+  namespace: kube-system
+spec:
+  encryptedData:
+    client-secret: AgCxduwcQNotffIERQWgdgvfnk9MxGAQUPOc7tM2vT3SGhtZJKwqJlYYTXOkAH6CUhQ1WGd2fJ95ClMLJonMT9XPN5KiqOYKgwcJrMzyqnSeyWnTUBJ08+zltLKW65rGWxzCyxt3soDkDYCVSVLEZgSPuJ6kc6RUH6tewX6b4cxAv6Sr3TcAgZnrSsTncKR6hwNftyCv5jYKjek6uei9N2K/XkGUSFoye9gBEzflsSL+gtwhEI++mOQkq0uZ0jIhvVjNju1ZD+2FdsvgvBCU/eWvEp4suUYUtEL+mHrP+KbOMPcqZ8262aeLqJbmCo0b9nEhlGgjbb+F/9aXrs+/+pA/b2luloaH0irWgkCQO09BdlVvdrNbv3gRgk/X4kz9owZSAsnSqQJy7HDmNZQvl8XzS257V/Y/gX4at3sdfGSYdf5asHjkL/P5g4xEpmM6fHCNedpHCn+d7DwnreNqIrs9ZoOYHc6yih26/kc/KyB9S3l179XMh14uPBmT6SPU3jaMyhs7VDRtvdVOqeBVktKbHnrUPBo/JF0B8QHBo/31BFT0/pEbVpWSaxFNTCvqT8+iZ61sXkRXMWYoD6Yu37pr1AZF4gYnX9UtyC3u2JGbEX10NPgNVOXNW9FUC+NLLPvMD+dw5xAsmvYHEPVC3O5jL5arOF5Qvd798zR6NgL1ZQsAD3cDS3iQIe/tXeONcN168fawpjtd2npJb2snCm5HJOMILln4c0Elas/65TRRQ3/7RDkdG9YsZcslFpJea77VSWH89cLlwzbZp5KjUygKsAPawtjx6Gy/qDitiJKhawj/gR7R7Q==
+  template:
+    metadata:
+      name: keycloak-oidc-client
+      namespace: kube-system

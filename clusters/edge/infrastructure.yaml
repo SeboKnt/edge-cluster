@@ -61,6 +61,10 @@ spec:
       kind: HelmRelease
       name: loki
       namespace: logging
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: falco
+      namespace: security
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

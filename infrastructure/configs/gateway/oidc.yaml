@@ -11,7 +11,7 @@ spec:
   oidc:
     provider:
       issuer: https://sso.edge.youngandhungry.org/realms/edge
-    clientID: envoy-gateway
+    clientID: oauth2-proxy
     clientSecret:
       name: keycloak-oidc-client
     redirectURL: https://cloud.edge.youngandhungry.org/oauth2/callback

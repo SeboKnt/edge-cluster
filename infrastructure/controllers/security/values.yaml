@@ -1,0 +1,65 @@
+driver:
+  kind: modern_ebpf
+  modernEbpf:
+    leastPrivileged: true
+
+collectors:
+  kubernetes:
+    enabled: true
+
+falco:
+  json_output: true
+  rules_files:
+    - /etc/falco/falco_rules.yaml
+    - /etc/falco/falco-incubating_rules.yaml
+    - /etc/falco/falco_rules.local.yaml
+    - /etc/falco/rules.d
+  rules:
+    - enable:
+        rule: Terminal shell in container
+    - enable:
+        rule: Launch Privileged Container
+    - enable:
+        rule: Launch Excessively Capable Container
+    - enable:
+        rule: Non sudo setuid
+    - enable:
+        rule: Set Setuid or Setgid bit
+
+falcoctl:
+  config:
+    artifact:
+      install:
+        refs:
+          - falco-rules:5
+          - falco-incubating-rules:6
+      follow:
+        refs:
+          - falco-rules:5
+          - falco-incubating-rules:6
+
+tty: true
+
+falcosidekick:
+  enabled: true
+  webui:
+    enabled: true
+
+customRules:
+  edge-security-rules.yaml: |-
+    - list: edge_network_clients
+      items: [curl, wget, nc, ncat, netcat, socat, python, python3, perl, ruby, openssl]
+
+    - rule: Edge public egress from shell or network utility
+      desc: Detect public network connections initiated by a shell or by a network client launched from a shell in a container.
+      condition: >
+        outbound and container and
+        (shell_procs or
+         (proc.name in (edge_network_clients) and proc.pname in (shell_binaries)))
+      output: >
+        Public egress from shell or network utility |
+        remote_name=%fd.sip.name server_ip=%fd.sip connection=%fd.name remote_port=%fd.sport
+        protocol=%fd.l4proto process=%proc.name parent=%proc.pname command=%proc.cmdline
+        user=%user.name %container.info
+      priority: WARNING
+      tags: [edge, container, network, shell, mitre_command_and_control, T1071]
