@@ -20,7 +20,7 @@ spec:
       secret:
         name: nextcloud-db-secret
   replica:
-    enabled: true
+    enabled: false
     source: nextcloud-db
   externalClusters:
     - name: nextcloud-db
