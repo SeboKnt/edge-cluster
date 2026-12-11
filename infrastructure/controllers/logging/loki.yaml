@@ -7,7 +7,7 @@ spec:
   interval: 12h
   url: oci://ghcr.io/grafana-community/helm-charts/loki
   ref:
-    tag: 21.6.5
+    tag: 6.31.0
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
