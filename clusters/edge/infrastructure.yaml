@@ -1,4 +1,31 @@
 ---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: system-upgrade-controller
+  namespace: flux-system
+spec:
+  interval: 24h
+  ref:
+    tag: v0.19.1
+  url: https://github.com/rancher/system-upgrade-controller.git
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: system-upgrade-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: system-upgrade-controller
+  path: ./pkg/crds/yaml/generated
+  prune: false
+  wait: true
+---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -17,7 +44,7 @@ spec:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       name: system-upgrade-controller
-      namespace: system-upgrade
+      namespace: cattle-system
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -27,6 +54,7 @@ metadata:
 spec:
   dependsOn:
     - name: infra-controllers
+    - name: system-upgrade-crds
   interval: 1h
   retryInterval: 1m
   timeout: 5m

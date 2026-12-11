@@ -2,7 +2,7 @@ apiVersion: source.toolkit.fluxcd.io/v1beta2
 kind: OCIRepository
 metadata:
   name: system-upgrade-controller
-  namespace: system-upgrade
+  namespace: cattle-system
 spec:
   interval: 12h
   url: oci://registry.suse.com/rancher/catalog/system-upgrade-controller
