@@ -39,7 +39,7 @@ prometheus:
     enabled: false
   prometheusSpec:
     retention: 14d
-    retentionSize: 15GiB
+    retentionSize: 1GiB
     resources:
       limits:
         cpu: 2000m
