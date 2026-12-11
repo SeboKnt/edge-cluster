@@ -6,6 +6,7 @@ resources:
   # - ./immich.yaml  # vorbereitet
   - ./homeassistant.yaml
   - ./owntrack.yaml
+  - ./owntrack-web.yaml
   - ./keycloak-oidc-callback.yaml
   # - ./owntrack-files.yaml
   - ./rook-dashboard.yaml
