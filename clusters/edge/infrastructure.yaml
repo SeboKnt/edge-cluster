@@ -53,10 +53,6 @@ spec:
       kind: HelmRelease
       name: sealed-secrets
       namespace: kube-system
-    - apiVersion: helm.toolkit.fluxcd.io/v2beta1
-      kind: HelmRelease
-      name: rancher-logging
-      namespace: cattle-logging-system
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       name: loki
