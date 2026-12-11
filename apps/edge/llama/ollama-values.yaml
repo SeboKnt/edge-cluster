@@ -1,4 +1,4 @@
-replicaCount: 0
+replicaCount: 1
 runtimeClassName: nvidia
 ollama:
   gpu:
@@ -26,3 +26,4 @@ extraEnv:
 persistentVolume:
   enabled: true
   size: 40Gi
+  existingClaim: ollama-1replica
