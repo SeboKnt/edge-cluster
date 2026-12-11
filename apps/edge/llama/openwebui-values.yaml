@@ -1,0 +1,14 @@
+ollama:
+  enabled: false
+extraEnvVars:
+  - name: OLLAMA_BASE_URL
+    value: "http://ollama.llama.svc.cluster.local:11434"
+ingress:
+  enabled: false
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: longhorn-1replica
+
+pipelines:
+  replicaCount: 0

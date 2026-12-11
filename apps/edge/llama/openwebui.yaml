@@ -27,15 +27,21 @@ spec:
     disableWait: true
   upgrade:
     disableWait: true
-  values:
-    ollama:
-      enabled: false
-    extraEnvVars:
-      - name: OLLAMA_BASE_URL
-        value: "http://ollama.llama.svc.cluster.local:11434"
-    ingress:
-      enabled: false
-    persistence:
-      enabled: true
-      size: 10Gi
-      storageClass: longhorn-1replica
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              version: v1
+              kind: PersistentVolumeClaim
+              name: openwebui-pipelines
+            patch: |-
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: openwebui-pipelines
+                annotations:
+                  helm.sh/resource-policy: keep
+  valuesFrom:
+    - kind: ConfigMap
+      name: llama-helm-values
+      valuesKey: openwebui-values.yaml

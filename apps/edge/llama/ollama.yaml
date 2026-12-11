@@ -31,32 +31,21 @@ spec:
     disableWait: true
     remediation:
       retries: 3
-  values:
-    runtimeClassName: nvidia
-    ollama:
-      gpu:
-        enabled: true
-        type: 'nvidia'
-        number: 1
-      models:
-        pull:
-          - qwen3.5:9b
-    nodeSelector:
-      kubernetes.io/hostname: k3s03
-    tolerations:
-      - key: "nvidia.com/gpu"
-        operator: "Exists"
-        effect: "NoSchedule"
-    extraEnv:
-      - name: OLLAMA_NUM_PARALLEL
-        value: "1"
-      - name: OLLAMA_KEEP_ALIVE
-        value: "24h"
-      - name: OLLAMA_FLASH_ATTENTION
-        value: "0"
-      - name: OLLAMA_CONTEXT_LENGTH
-        value: "16384"
-    persistentVolume:
-      enabled: true
-      size: 40Gi
-      storageClassName: longhorn-1replica
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              version: v1
+              kind: PersistentVolumeClaim
+              name: ollama
+            patch: |-
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: ollama
+                annotations:
+                  helm.sh/resource-policy: keep
+  valuesFrom:
+    - kind: ConfigMap
+      name: llama-helm-values
+      valuesKey: ollama-values.yaml

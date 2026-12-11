@@ -5,3 +5,13 @@ resources:
   - namespace.yaml
   - ollama.yaml
   - openwebui.yaml
+configMapGenerator:
+  - name: llama-helm-values
+    namespace: llama
+    files:
+      - ollama-values.yaml
+      - openwebui-values.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    reconcile.fluxcd.io/watch: Enabled
