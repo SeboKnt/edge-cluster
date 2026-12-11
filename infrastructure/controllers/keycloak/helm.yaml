@@ -29,6 +29,10 @@ spec:
       repository: quay.io/keycloak/keycloak
       tag: 26.8.2
     replicas: 1
+    command:
+      - /opt/keycloak/bin/kc.sh
+      - start
+      - --http-port=8080
     service:
       type: ClusterIP
       httpPort: 80
