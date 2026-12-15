@@ -8,3 +8,4 @@ resources:
   - keycloak-oidc-exception.yaml
   - openbao-oidc-exception.yaml
   - grafana-oidc-exception.yaml
+  - nexus-oidc-exception.yaml
