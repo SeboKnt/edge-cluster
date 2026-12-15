@@ -20,6 +20,7 @@ resources:
   - ./falco.yaml
   #- ./holmes.yaml
   - ./forgejo.yaml
+  - ./grafana.yaml
   - ./keycloak.yaml
   - ./nexus.yaml
   - ./openbao.yaml
