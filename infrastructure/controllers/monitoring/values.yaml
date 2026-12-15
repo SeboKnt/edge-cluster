@@ -1,10 +1,23 @@
 grafana:
   enabled: true
   grafana.ini:
+    server:
+      root_url: https://grafana.edge.youngandhungry.org
     auth.anonymous:
       enabled: false
     auth.basic:
       enabled: true
+    auth.generic_oauth:
+      enabled: true
+      name: Keycloak
+      allow_sign_up: true
+      client_id: grafana
+      client_secret: 05a84e62fd55eb7b5e2fb6f332969330
+      scopes: openid profile email
+      auth_url: https://sso.edge.youngandhungry.org/realms/edge/protocol/openid-connect/auth
+      token_url: https://sso.edge.youngandhungry.org/realms/edge/protocol/openid-connect/token
+      api_url: https://sso.edge.youngandhungry.org/realms/edge/protocol/openid-connect/userinfo
+      role_attribute_path: contains(roles[*], 'admin') && 'Admin' || contains(roles[*], 'editor') && 'Editor' || 'Viewer'
   adminUser: admin
   adminPassword: prom-operator
   #admin:

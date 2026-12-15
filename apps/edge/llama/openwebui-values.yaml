@@ -3,6 +3,18 @@ ollama:
 extraEnvVars:
   - name: OLLAMA_BASE_URL
     value: "http://ollama.llama.svc.cluster.local:11434"
+  - name: ENABLE_OAUTH_SIGNUP
+    value: "true"
+  - name: OAUTH_MERGE_ACCOUNTS_BY_EMAIL
+    value: "true"
+  - name: OAUTH_PROVIDER_NAME
+    value: "Keycloak"
+  - name: OPENID_PROVIDER_URL
+    value: "https://sso.edge.youngandhungry.org/realms/edge/.well-known/openid-configuration"
+  - name: OAUTH_CLIENT_ID
+    value: "openwebui"
+  - name: OAUTH_CLIENT_SECRET
+    value: "bf989759e733db7ce3c7787ccdc0d765"
 ingress:
   enabled: false
 persistence:
