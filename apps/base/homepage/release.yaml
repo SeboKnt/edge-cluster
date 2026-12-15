@@ -97,6 +97,9 @@ spec:
             - Keycloak:
                 href: https://sso.edge.youngandhungry.org
                 description: Single Sign-On
+            - OpenBao:
+                href: https://openbao.edge.youngandhungry.org
+                description: Secrets- und Identity-Management
       widgets:
         - resources:
             backend: resources

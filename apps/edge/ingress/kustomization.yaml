@@ -22,4 +22,5 @@ resources:
   - ./forgejo.yaml
   - ./keycloak.yaml
   - ./nexus.yaml
+  - ./openbao.yaml
   - ./rancher.yaml
