@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: os-upgrade-trigger
+  namespace: cattle-system
+spec:
+  schedule: "0 3 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: system-upgrade-controller
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: registry.k8s.io/kubectl:v1.31.0
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  DATE=$(date +%Y%m%d)
+                  echo "Triggering weekly OS upgrade for $DATE..."
+                  kubectl patch plan os-upgrade-alpine -n cattle-system --type=merge -p "{\"spec\":{\"version\":\"$DATE\"}}"
+                  kubectl patch plan os-upgrade-ubuntu -n cattle-system --type=merge -p "{\"spec\":{\"version\":\"$DATE\"}}"

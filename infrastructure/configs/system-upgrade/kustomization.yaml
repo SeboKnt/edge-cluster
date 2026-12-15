@@ -3,3 +3,6 @@ kind: Kustomization
 resources:
   - k3s-server-plan.yaml
   - k3s-agent-plan.yaml
+  - os-upgrade-alpine.yaml
+  - os-upgrade-ubuntu.yaml
+  - os-upgrade-cronjob.yaml

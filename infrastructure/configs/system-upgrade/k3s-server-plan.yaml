@@ -4,7 +4,7 @@ metadata:
   name: k3s-server
   namespace: cattle-system
 spec:
-  channel: https://update.k3s.io/v1-release/channels/stable
+  channel: https://update.k3s.io/v1-release/channels/v1.36
   concurrency: 1
   cordon: true
   serviceAccountName: system-upgrade-controller

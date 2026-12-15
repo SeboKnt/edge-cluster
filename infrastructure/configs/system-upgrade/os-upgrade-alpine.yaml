@@ -1,0 +1,18 @@
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: os-upgrade-alpine
+  namespace: cattle-system
+spec:
+  concurrency: 1
+  cordon: true
+  nodeSelector:
+    matchLabels:
+      upgrade.edge.youngandhungry.org/os: alpine
+      upgrade.edge.youngandhungry.org/automatic: "true"
+  serviceAccountName: system-upgrade-controller
+  version: "2026-12-15"
+  upgrade:
+    image: alpine:3.21
+    command: ["chroot", "/host"]
+    args: ["sh", "-c", "apk update && apk upgrade"]
