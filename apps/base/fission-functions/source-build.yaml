@@ -32,7 +32,6 @@ spec:
           podSelector:
             matchLabels:
               owner: buildermgr
-              envName: python
       ports:
         - port: 9090
           protocol: TCP
