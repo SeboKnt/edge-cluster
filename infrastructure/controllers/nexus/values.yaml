@@ -32,10 +32,13 @@ install4jAddVmParams: >-
   -Xms2G -Xmx2G -XX:MaxDirectMemorySize=2G
   -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=2
   -Djava.util.prefs.userRoot=/nexus-data/javaprefs
-  -Dnexus.datastore.enabled=true
-  -Dnexus.datastore.nexus.jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
-  -Dnexus.datastore.nexus.username=$(DB_USERNAME)
-  -Dnexus.datastore.nexus.password=$(DB_PASSWORD)
+
+storeProperties:
+  - name=nexus
+  - type=jdbc
+  - jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
+  - username=nexus
+  - password=nexus123
 
 env:
   - name: DB_USERNAME
