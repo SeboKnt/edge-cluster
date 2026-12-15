@@ -17,6 +17,7 @@ resources:
   #- ./hermes.yaml
   - ./litellm.yaml
   - ./fission.yaml
+  - ./falco.yaml
   #- ./holmes.yaml
   - ./forgejo.yaml
   - ./keycloak.yaml

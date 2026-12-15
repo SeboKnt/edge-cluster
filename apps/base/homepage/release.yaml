@@ -91,6 +91,9 @@ spec:
             - Hubble:
                 href: https://hubble.edge.youngandhungry.org
                 description: Netzwerk-Übersicht
+            - Falco:
+                href: https://falco.edge.youngandhungry.org
+                description: Security Monitoring & Audit
             - Keycloak:
                 href: https://sso.edge.youngandhungry.org
                 description: Single Sign-On
