@@ -10,14 +10,9 @@ spec:
   inputs:
     - name: lost-days
       url: https://github.com/SeboKnt/lost_days
-      entrypoint: app.main
-      srcDir: lost-days/src
-      timeout: 600
-    # Künftige Funktions-Repositories einfach hier als Eintrag ergänzen:
-    # - name: greeting
-    #   url: https://github.com/SeboKnt/fisson-template
-    #   entrypoint: hello.main
-    #   cron: "0 * * * *"  # Optional: Wenn gesetzt, erzeugt Fission einen Cron-Job statt HTTP
+    # Künftige Funktions-Repositories einfach hier als 2 Zeilen ergänzen:
+    # - name: zweites-repo
+    #   url: https://github.com/SeboKnt/zweites-repo
   resources:
     # 1. Automatischer Ingress / HTTPRoute für <NAME>.edge.youngandhungry.org
     - apiVersion: gateway.networking.k8s.io/v1
@@ -63,11 +58,11 @@ spec:
         filter:
           includeBranch: "^main$"
 
-    # 3. Build & Release Pipeline
+    # 3. GitOps Pipeline: Clont das Repo und wendet dessen functions.yaml an
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSet
       metadata:
-        name: << inputs.name >>-source
+        name: << inputs.name >>-pipeline
         namespace: fission-functions
         annotations:
           fluxcd.controlplane.io/reconcileEvery: "1m"
@@ -85,7 +80,7 @@ spec:
               - apiVersion: source.toolkit.fluxcd.io/v1
                 kind: GitRepository
                 metadata:
-                  name: << inputs.name >>-code-<< inputs.sha >>
+                  name: << inputs.name >>-code-<< "<<" >> inputs.sha << ">>" >>
                   namespace: fission-functions
                 spec:
                   interval: 5m
@@ -93,70 +88,30 @@ spec:
                   secretRef:
                     name: functions-code-auth
                   ref:
-                    commit: "<< inputs.sha | quote >>"
+                    commit: '<< "<<" >> inputs.sha | quote << ">>" >>'
 
-          # Step 2: Fission Package bauen
-          - name: build
+          # Step 2: Kustomization anwenden (wertet functions.yaml im Repo aus)
+          - name: functions
             resources:
-              - apiVersion: fission.io/v1
-                kind: Package
+              - apiVersion: kustomize.toolkit.fluxcd.io/v1
+                kind: Kustomization
                 metadata:
-                  name: << inputs.name >>-pkg-<< inputs.sha >>
+                  name: << inputs.name >>-functions
                   namespace: fission-functions
                   annotations:
                     fluxcd.controlplane.io/prune: disabled
                 spec:
-                  environment:
-                    name: python
-                    namespace: fission-functions
-                  source:
-                    type: url
-                    url: http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/<< inputs.name >>-code-<< inputs.sha >>/<< inputs.sha >>.tar.gz
-                  buildcmd: sh /opt/fission-source/build.sh "<< inputs.srcDir | default \"greeting/src\" >>"
-
-          # Step 3: Fission Function & Trigger releasen
-          - name: release
-            resourcesTemplate: |
-              apiVersion: fission.io/v1
-              kind: Function
-              metadata:
-                name: << inputs.name >>
-                namespace: fission-functions
-              spec:
-                environment:
-                  name: python
-                  namespace: fission-functions
-                package:
-                  packageref:
-                    name: << inputs.name >>-pkg-<< inputs.sha >>
-                    namespace: fission-functions
-                  functionName: << inputs.entrypoint | default "hello.main" >>
-                InvokeStrategy:
-                  ExecutionStrategy:
-                    ExecutorType: << inputs.executor | default "poolmgr" >>
-                functionTimeout: << inputs.timeout | default 30 >>
-              ---
-              << if hasKey inputs "cron" >>
-              apiVersion: fission.io/v1
-              kind: TimeTrigger
-              metadata:
-                name: << inputs.name >>-cron
-                namespace: fission-functions
-              spec:
-                cron: << inputs.cron | quote >>
-                functionref:
-                  type: name
-                  name: << inputs.name >>
-              << else >>
-              apiVersion: fission.io/v1
-              kind: HTTPTrigger
-              metadata:
-                name: << inputs.name >>
-                namespace: fission-functions
-              spec:
-                functionref:
-                  type: name
-                  name: << inputs.name >>
-                methods: [GET, POST, PUT, DELETE, HEAD]
-                relativeurl: /<< inputs.name >>
-              << end >>
+                  serviceAccountName: fission-gitops
+                  interval: 5m
+                  sourceRef:
+                    kind: GitRepository
+                    name: << inputs.name >>-code-<< "<<" >> inputs.sha << ">>" >>
+                  path: ./
+                  prune: true
+                  wait: false
+                  timeout: 15m
+                  postBuild:
+                    substitute:
+                      FUNCTIONS_REVISION: '<< "<<" >> inputs.sha | trunc 12 | quote << ">>" >>'
+                      FUNCTIONS_ARCHIVE_URL: 'http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/<< inputs.name >>-code-<< "<<" >> inputs.sha << ">>" >>/<< "<<" >> inputs.sha << ">>" >>.tar.gz'
+                      FUNCTIONS_SOURCE_BASE64: ''
