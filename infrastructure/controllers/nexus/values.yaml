@@ -33,12 +33,36 @@ install4jAddVmParams: >-
   -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=2
   -Djava.util.prefs.userRoot=/nexus-data/javaprefs
 
-storeProperties:
-  - name=nexus
-  - type=jdbc
-  - jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
-  - username=nexus
-  - password=nexus123
+extraInitContainers:
+  - name: init-nexus-store
+    image: cgr.dev/chainguard/bash:latest
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /nexus-data/etc/fabric
+        cat << 'EOF' > /nexus-data/etc/fabric/nexus-store.properties
+        name=nexus
+        type=jdbc
+        jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
+        username=${DB_USERNAME}
+        password=${DB_PASSWORD}
+        EOF
+        chown -R 1000:1000 /nexus-data/etc/fabric
+    env:
+      - name: DB_USERNAME
+        valueFrom:
+          secretKeyRef:
+            name: nexus-db-secret
+            key: username
+      - name: DB_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: nexus-db-secret
+            key: password
+    volumeMounts:
+      - name: data
+        mountPath: /nexus-data
 
 env:
   - name: DB_USERNAME
