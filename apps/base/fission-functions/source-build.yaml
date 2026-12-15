@@ -12,7 +12,9 @@ data:
     tar -xzf "$SRC_PKG" -C "$workdir"
     export SRC_PKG="$workdir/${1:?Function source directory required}"
     test -d "$SRC_PKG"
+    chmod -R a+rX "$workdir"
     /usr/local/bin/build
+    chmod -R a+rX "$DEPLOY_PKG"
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
