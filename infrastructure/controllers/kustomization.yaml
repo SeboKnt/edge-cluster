@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ./cilium
   - ./envoy-gateway
+  - ./external-secrets
   - ./gateway
   #- ./capacitor
   - ./cert-manager

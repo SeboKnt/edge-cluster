@@ -6,3 +6,4 @@ resources:
   - oidc.yaml
   - keycloak-oidc-client.yaml
   - keycloak-oidc-exception.yaml
+  - openbao-oidc-exception.yaml
