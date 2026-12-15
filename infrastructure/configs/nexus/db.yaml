@@ -21,6 +21,16 @@ metadata:
   namespace: nexus
 spec:
   instances: 2
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - k3s01
+            - k3s03
   storage:
     size: 2Gi
     storageClass: longhorn-1replica

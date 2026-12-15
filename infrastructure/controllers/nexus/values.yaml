@@ -41,7 +41,7 @@ extraInitContainers:
       - -c
       - |
         mkdir -p /nexus-data/etc/fabric
-        cat << 'EOF' > /nexus-data/etc/fabric/nexus-store.properties
+        cat << EOF > /nexus-data/etc/fabric/nexus-store.properties
         name=nexus
         type=jdbc
         jdbcUrl=jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb
@@ -65,12 +65,14 @@ extraInitContainers:
         mountPath: /nexus-data
 
 env:
-  - name: DB_USERNAME
+  - name: NEXUS_DATASTORE_NEXUS_JDBCURL
+    value: "jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb"
+  - name: NEXUS_DATASTORE_NEXUS_USERNAME
     valueFrom:
       secretKeyRef:
         name: nexus-db-secret
         key: username
-  - name: DB_PASSWORD
+  - name: NEXUS_DATASTORE_NEXUS_PASSWORD
     valueFrom:
       secretKeyRef:
         name: nexus-db-secret
