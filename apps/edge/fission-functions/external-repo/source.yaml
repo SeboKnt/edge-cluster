@@ -1,70 +1,112 @@
 apiVersion: fluxcd.controlplane.io/v1
-kind: ResourceSetInputProvider
-metadata:
-  name: functions-code
-  namespace: fission-functions
-  annotations:
-    fluxcd.controlplane.io/reconcile: disabled
-    fluxcd.controlplane.io/reconcileEvery: "1m"
-spec:
-  type: GitHubBranch
-  url: https://github.com/SeboKnt/lost_days
-  secretRef:
-    name: functions-code-auth
-  filter:
-    includeBranch: "^main$"
----
-apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
-  name: functions-source
+  name: external-functions
   namespace: fission-functions
   annotations:
-    fluxcd.controlplane.io/reconcile: disabled
     fluxcd.controlplane.io/reconcileEvery: "1m"
-    fluxcd.controlplane.io/reconcileTimeout: "20m"
 spec:
   serviceAccountName: fission-gitops
-  inputsFrom:
-    - kind: ResourceSetInputProvider
-      name: functions-code
-  wait: true
-  steps:
-    - name: source
-      resources:
-        - apiVersion: source.toolkit.fluxcd.io/v1
-          kind: GitRepository
-          metadata:
-            name: functions-code-<< inputs.sha >>
-            namespace: fission-functions
-          spec:
-            interval: 5m
-            url: https://github.com/SeboKnt/lost_days
-            secretRef:
-              name: functions-code-auth
-            ref:
-              commit: "<< inputs.sha | quote >>"
-    - name: functions
-      resources:
-        - apiVersion: kustomize.toolkit.fluxcd.io/v1
-          kind: Kustomization
-          metadata:
-            name: functions-code
-            namespace: fission-functions
-            # Losing the source connection must not cascade-delete live functions.
-            annotations:
-              fluxcd.controlplane.io/prune: disabled
-          spec:
-            serviceAccountName: fission-gitops
-            interval: 5m
-            sourceRef:
-              kind: GitRepository
-              name: functions-code-<< inputs.sha >>
-            path: ./
-            prune: true
-            wait: true
-            timeout: 15m
-            postBuild:
-              substitute:
-                FUNCTIONS_REVISION: "<< inputs.sha | trunc 12 | quote >>"
-                FUNCTIONS_ARCHIVE_URL: http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/functions-code-<< inputs.sha >>/<< inputs.sha >>.tar.gz
+  inputs:
+    - name: lost-days
+      url: https://github.com/SeboKnt/lost_days
+    # - name: zweites-repo
+    #   url: https://github.com/SeboKnt/zweites-repo
+  resources:
+    # 1. Automatischer Ingress / HTTPRoute für <NAME>.edge.youngandhungry.org
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        name: << inputs.name >>-route
+        namespace: fission
+      spec:
+        hostnames:
+          - << inputs.name >>.edge.youngandhungry.org
+        parentRefs:
+          - name: shared-gateway
+            namespace: kube-system
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: router
+                port: 80
+            filters:
+              - type: URLRewrite
+                urlRewrite:
+                  path:
+                    replacePrefixMatch: /<< inputs.name >>
+                    type: ReplacePrefixMatch
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+
+    # 2. Branch-Watcher für das GitHub-Repository
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      metadata:
+        name: << inputs.name >>-source
+        namespace: fission-functions
+        annotations:
+          fluxcd.controlplane.io/reconcileEvery: "1m"
+      spec:
+        type: GitHubBranch
+        url: << inputs.url >>
+        secretRef:
+          name: functions-code-auth
+        filter:
+          includeBranch: "^main$"
+
+    # 3. Build & GitOps Pipeline
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      metadata:
+        name: << inputs.name >>-source
+        namespace: fission-functions
+        annotations:
+          fluxcd.controlplane.io/reconcileEvery: "1m"
+          fluxcd.controlplane.io/reconcileTimeout: "20m"
+      spec:
+        serviceAccountName: fission-gitops
+        inputsFrom:
+          - kind: ResourceSetInputProvider
+            name: << inputs.name >>-source
+        wait: true
+        steps:
+          - name: source
+            resources:
+              - apiVersion: source.toolkit.fluxcd.io/v1
+                kind: GitRepository
+                metadata:
+                  name: << inputs.name >>-code-<< inputs.sha >>
+                  namespace: fission-functions
+                spec:
+                  interval: 5m
+                  url: << inputs.url >>
+                  secretRef:
+                    name: functions-code-auth
+                  ref:
+                    commit: "<< inputs.sha | quote >>"
+          - name: functions
+            resources:
+              - apiVersion: kustomize.toolkit.fluxcd.io/v1
+                kind: Kustomization
+                metadata:
+                  name: << inputs.name >>-functions
+                  namespace: fission-functions
+                  annotations:
+                    fluxcd.controlplane.io/prune: disabled
+                spec:
+                  serviceAccountName: fission-gitops
+                  interval: 5m
+                  sourceRef:
+                    kind: GitRepository
+                    name: << inputs.name >>-code-<< inputs.sha >>
+                  path: ./
+                  prune: true
+                  wait: true
+                  timeout: 15m
+                  postBuild:
+                    substitute:
+                      FUNCTIONS_REVISION: "<< inputs.sha | trunc 12 | quote >>"
+                      FUNCTIONS_ARCHIVE_URL: http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/<< inputs.name >>-code-<< inputs.sha >>/<< inputs.sha >>.tar.gz

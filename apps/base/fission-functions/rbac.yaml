@@ -21,7 +21,7 @@ rules:
     verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [fluxcd.controlplane.io]
     resources: [resourcesetinputproviders]
-    verbs: [get, list, watch]
+    verbs: [get, list, watch, create, update, patch, delete]
   - apiGroups: [source.toolkit.fluxcd.io]
     resources: [gitrepositories]
     verbs: [get, list, watch, create, update, patch, delete]
