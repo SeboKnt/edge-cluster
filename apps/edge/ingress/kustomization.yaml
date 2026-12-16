@@ -16,6 +16,8 @@ resources:
   - ./openwebui.yaml
   #- ./hermes.yaml
   - ./litellm.yaml
+  - ./n8n.yaml
+  - ./mem0.yaml
   - ./fission.yaml
   - ./falco.yaml
   #- ./holmes.yaml

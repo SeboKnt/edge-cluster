@@ -11,6 +11,8 @@ resources:
   - ./owntrack
   - ./llama
   - ./litellm
+  - ./n8n
+  - ./mem0
   - ./fission-functions
   #- ./holmes
 

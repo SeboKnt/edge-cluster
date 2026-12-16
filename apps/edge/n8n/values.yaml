@@ -1,0 +1,27 @@
+main:
+  replicaCount: 1
+
+persistence:
+  enabled: true
+  storageClass: "longhorn-1replica"
+  size: 10Gi
+  mountPath: "/home/node/.n8n"
+
+config:
+  webhookUrl: "https://n8n.edge.youngandhungry.org/"
+  generic:
+    timezone: "Europe/Berlin"
+    diagnosticsEnabled: false
+
+db:
+  type: "postgresdb"
+  postgresdb:
+    host: "n8n-db-rw"
+    port: 5432
+    database: "n8n"
+    user: "n8n"
+    passwordSecret: "n8n-db-secret"
+    passwordSecretKey: "password"
+
+ingress:
+  enabled: false

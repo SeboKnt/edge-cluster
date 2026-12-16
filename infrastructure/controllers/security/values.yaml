@@ -44,6 +44,8 @@ falcosidekick:
   enabled: true
   webui:
     enabled: true
+    redis:
+      storageClass: "longhorn-1replica"
 
 customRules:
   edge-security-rules.yaml: |-

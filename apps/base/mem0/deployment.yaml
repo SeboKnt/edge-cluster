@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mem0
+  namespace: mem0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mem0
+  template:
+    metadata:
+      labels:
+        app: mem0
+    spec:
+      containers:
+        - name: mem0
+          image: mem0ai/mem0:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: VECTOR_STORE_PROVIDER
+              value: "pgvector"
+            - name: PGVECTOR_HOST
+              value: "mem0-db-rw"
+            - name: PGVECTOR_PORT
+              value: "5432"
+            - name: PGVECTOR_DB
+              value: "mem0"
+            - name: PGVECTOR_USER
+              value: "mem0"
+            - name: PGVECTOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mem0-db-secret
+                  key: password
+            - name: OPENAI_BASE_URL
+              value: "http://litellm-litellm.litellm.svc.cluster.local:4000/v1"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mem0
+  namespace: mem0
+spec:
+  selector:
+    app: mem0
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

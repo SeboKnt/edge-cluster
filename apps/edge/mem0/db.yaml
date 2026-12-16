@@ -1,0 +1,26 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: mem0-db
+  namespace: mem0
+spec:
+  instances: 1
+  storage:
+    size: 10Gi
+    storageClass: longhorn-1replica
+  bootstrap:
+    initdb:
+      database: mem0
+      owner: mem0
+      secret:
+        name: mem0-db-secret
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mem0-db-secret
+  namespace: mem0
+type: Opaque
+stringData:
+  username: mem0
+  password: change-me-before-deploy
