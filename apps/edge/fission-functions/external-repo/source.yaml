@@ -10,9 +10,24 @@ spec:
   inputs:
     - name: lost-days
       url: https://github.com/SeboKnt/lost_days
-    # Künftige Funktions-Repositories einfach hier als 2 Zeilen ergänzen:
+      oidc: false
+    # Künftige Funktions-Repositories einfach hier ergänzen (optional mit oidc: false):
     # - name: zweites-repo
     #   url: https://github.com/SeboKnt/zweites-repo
+    #   oidc: false
+  resourcesTemplate: |
+    << if hasKey inputs "oidc" >><< if not inputs.oidc >>
+    apiVersion: gateway.envoyproxy.io/v1alpha1
+    kind: SecurityPolicy
+    metadata:
+      name: << inputs.name >>-no-oidc
+      namespace: fission
+    spec:
+      targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: << inputs.name >>-route
+    << end >><< end >>
   resources:
     # 1. Automatischer Ingress / HTTPRoute für <NAME>.edge.youngandhungry.org
     - apiVersion: gateway.networking.k8s.io/v1
@@ -28,19 +43,28 @@ spec:
             namespace: kube-system
             sectionName: https
         rules:
-          - backendRefs:
-              - name: router
-                port: 80
+          - matches:
+              - path:
+                  type: Exact
+                  value: /
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  path:
+                    type: ReplaceFullPath
+                    replaceFullPath: /<< inputs.name >>
+                  statusCode: 302
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /<< inputs.name >>
             filters:
               - type: URLRewrite
                 urlRewrite:
-                  path:
-                    replacePrefixMatch: /<< inputs.name >>
-                    type: ReplacePrefixMatch
-            matches:
-              - path:
-                  type: PathPrefix
-                  value: /
+                  hostname: << inputs.name >>.internal
+            backendRefs:
+              - name: router
+                port: 80
 
     # 2. Branch-Watcher für das GitHub-Repository
     - apiVersion: fluxcd.controlplane.io/v1
@@ -58,7 +82,7 @@ spec:
         filter:
           includeBranch: "^main$"
 
-    # 3. GitOps Pipeline: Clont das Repo und wendet dessen functions.yaml an
+    # 4. GitOps Pipeline: Clont das Repo und wendet dessen functions.yaml an
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSet
       metadata:
