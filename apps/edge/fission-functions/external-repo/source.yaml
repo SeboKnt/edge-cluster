@@ -57,6 +57,17 @@ spec:
           - matches:
               - path:
                   type: PathPrefix
+                  value: /login
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  path:
+                    type: ReplaceFullPath
+                    replaceFullPath: /<< inputs.name >>/login
+                  statusCode: 302
+          - matches:
+              - path:
+                  type: PathPrefix
                   value: /<< inputs.name >>
             filters:
               - type: URLRewrite
