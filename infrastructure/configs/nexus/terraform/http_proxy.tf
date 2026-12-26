@@ -4,11 +4,17 @@ resource "sonatyperepo_system_config_http" "system_proxy" {
     enabled = true
     host    = "192.168.180.41"
     port    = 3128
+    authentication = {
+      enabled = false
+    }
   }
   https_proxy = {
     enabled = true
     host    = "192.168.180.41"
     port    = 3128
+    authentication = {
+      enabled = false
+    }
   }
   non_proxy_hosts = [
     "localhost",
