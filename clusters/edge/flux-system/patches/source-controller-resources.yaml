@@ -14,8 +14,19 @@ spec:
             - name: HTTPS_PROXY
               value: "http://192.168.180.41:3128"
             - name: NO_PROXY
-              value: "127.0.0.1,localhost,10.0.0.0/8,192.168.180.0/24,*.svc,*.cluster.local"
+              value: "127.0.0.1,localhost,.svc,.cluster.local,10.0.0.0/8,192.168.180.0/24"
+            - name: SSL_CERT_FILE
+              value: "/etc/ssl/certs/squid-ca.crt"
+          volumeMounts:
+            - name: squid-ca
+              mountPath: /etc/ssl/certs/squid-ca.crt
+              subPath: ca.crt
+              readOnly: true
           resources:
             requests:
               cpu: 30m
               memory: 64Mi
+      volumes:
+        - name: squid-ca
+          secret:
+            secretName: squid-ca-cert
