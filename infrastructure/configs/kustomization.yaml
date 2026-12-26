@@ -11,5 +11,6 @@ resources:
   - ./forgejo
   - ./logging
   - ./nexus
+  - ./flux
   #- ./knative
   - ./system-upgrade
