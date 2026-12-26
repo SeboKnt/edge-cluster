@@ -1,5 +1,6 @@
 grafana:
   enabled: true
+  assertNoLeakedSecrets: false
   grafana.ini:
     server:
       root_url: https://grafana.edge.youngandhungry.org

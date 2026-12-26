@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: mem0
-          image: mem0ai/mem0:latest
+          image: mingfang/mem0-api-server:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
