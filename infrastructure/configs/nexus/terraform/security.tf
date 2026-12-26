@@ -6,3 +6,10 @@ resource "nexus_security_realms" "active_realms" {
     "HuggingFaceToken"
   ]
 }
+
+# Anonymen Lesezugriff aktivieren (damit apk, apt, pip, etc. ohne Passwort aus Proxies cachen können)
+resource "nexus_security_anonymous" "anonymous" {
+  enabled    = true
+  user_id    = "anonymous"
+  realm_name = "NexusAuthorizingRealm"
+}
