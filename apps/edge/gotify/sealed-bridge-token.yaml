@@ -1,0 +1,13 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gotify-bridge-token
+  namespace: gotify
+spec:
+  encryptedData:
+    token: AgBk8k4QOQBBZXMPAYI5MY5kYBgKbejpUm1hTv/Hz4Wmy5/L976GkHkvHQw6e3Rh4fcCXxQlEcTj1XrDHTPKhP+RI3uOWm3NVHDezKiFmIhv4Q4jZ2cGhdOMaqGcTHI/Fh8SRKQc+Gbl46ttganaNsJF1bYi3NFuVpX74qyvvSaP/0emJ4Busdaa8JjxpfK8SrO4vUl2VgnrSs8TJbcJIBsvwB2ldRQL34CpS0Ey4wS69WoIt5Z5rhTjLGHgbxEjtq02atMDo5U50glYB/puO7KnrxIUINWBOt/jvvHsXoKAmENGuOUz4EyxqyRn+D/XV0lCdGJ0a3LPV4FdpQDFZQrwk/AZbLAZSZVoDyUdLetlJqnq49gf9IU1BYq42LdH+zqic2VgZg4ztb9Tl21S8olGQyuaeBSqGODmWY9NDUEaGxoLcUd928Lm08CygI1BksmIdp7t6Gk2qh7ZC19PZQfH9WH6pddn6BvrApdFiy4vmdP/ajeSFPyh+9250T1o66H/Dhx6IuFFw5AtABYpJzOeI+rOExkgcupJfzmLnT6fi0QRECKAMN02MLuP685aE5uNm5lw9Pag2yd9WvE4fwn2Ojsc160S1X/PPiL6od/ZZFnaMXIGiuYZ0swJzUb5qBtIq9dgOjn+uDTyP99IUcZOglCjR4LpKDK8NGG4cWM4iA0CXoIpugb+ELDw71AG1pQD81isAL+V+c2l7aLy5ZxlyyqY5xDQgf1Feg11tiMRX7toP6NxE7xEyDcs1n2xmp2Q
+  template:
+    metadata:
+      name: gotify-bridge-token
+      namespace: gotify
+    type: Opaque

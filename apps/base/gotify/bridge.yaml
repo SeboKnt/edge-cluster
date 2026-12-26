@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager-gotify-bridge
+  namespace: gotify
+  labels:
+    app.kubernetes.io/name: alertmanager-gotify-bridge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alertmanager-gotify-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: alertmanager-gotify-bridge
+    spec:
+      containers:
+      - name: bridge
+        image: ghcr.io/druggeri/alertmanager_gotify_bridge:v2.3.4
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: GOTIFY_ENDPOINT
+          value: "http://gotify-headless.gotify.svc.cluster.local:80/message"
+        - name: GOTIFY_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: gotify-bridge-token
+              key: token
+        - name: EXTENDED_DETAILS
+          value: "true"
+        - name: PORT
+          value: "8080"
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager-gotify-bridge
+  namespace: gotify
+  labels:
+    app.kubernetes.io/name: alertmanager-gotify-bridge
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    protocol: TCP
+  selector:
+    app.kubernetes.io/name: alertmanager-gotify-bridge

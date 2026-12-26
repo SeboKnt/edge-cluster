@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ../../base/gotify
   - oidc-exception.yaml
+  - sealed-bridge-token.yaml
 configMapGenerator:
   - name: gotify-values
     namespace: gotify
