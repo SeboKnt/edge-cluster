@@ -1,0 +1,21 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: default-pool
+spec:
+  # Ingress note Egress (192.168.180.201 - 192.168.180.229 für Egress)
+  blocks:
+    - start: "192.168.180.230"
+      stop: "192.168.180.250"
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: default-l2-policy
+spec:
+  loadBalancerIPs: true
+  externalIPs: true
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/os: linux

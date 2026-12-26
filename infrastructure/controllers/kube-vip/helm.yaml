@@ -1,0 +1,36 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: kube-vip
+  namespace: kube-system
+spec:
+  interval: 24h
+  url: https://kube-vip.github.io/helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kube-vip
+  namespace: kube-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: kube-vip
+      version: "0.11.2"
+      sourceRef:
+        kind: HelmRepository
+        name: kube-vip
+        namespace: kube-system
+      interval: 12h
+  values:
+    env:
+      vip_arp: "true"
+      lb_enable: "false"
+      svc_enable: "true"
+      svc_election: "true"
+      lb_class_only: "true"
+      lb_class_name: "kube-vip.io/kube-vip-class"
+      enable_node_labeling: "true"
+    tolerations:
+      - operator: Exists

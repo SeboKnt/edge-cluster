@@ -1,0 +1,23 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: nexus-repositories
+  namespace: nexus
+spec:
+  serviceAccountName: tf-runner
+  interval: 1h
+  approvePlan: auto
+  plan:
+    lock: false
+  tfstate:
+    forceUnlock: "auto"
+  path: ./infrastructure/configs/nexus/terraform
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  varsFrom:
+    - kind: Secret
+      name: nexus-admin-credentials
+  writeOutputsToSecret:
+    name: nexus-tf-outputs

@@ -2,12 +2,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./cilium
+  - ./kube-vip
   - ./envoy-gateway
   - ./external-secrets
   - ./gateway
   #- ./capacitor
   - ./cert-manager
   - ./cloudnative-pg
+  - ./crossplane
   - ./forgejo
   - ./flux-operator
   - ./logging
@@ -27,6 +29,7 @@ resources:
   - ./nexus
   - ./openbao
   - ./system-upgrade
+  - ./tf-controller
 
 patches:
   - target:
