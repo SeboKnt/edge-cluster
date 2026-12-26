@@ -1,6 +1,7 @@
 resource "nexus_repository_apt_proxy" "ubuntu_apt_proxy" {
   name         = "ubuntu-apt-proxy"
   distribution = "jammy"
+  flat         = false
   online       = true
 
   http_client {
