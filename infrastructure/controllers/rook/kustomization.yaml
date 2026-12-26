@@ -3,11 +3,11 @@ kind: Kustomization
 resources:
   - helm.yaml
   - namespace.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.2.1/client/config/crd/groupsnapshot.storage.k8s.io_volumegroupsnapshotcontents.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.2.1/client/config/crd/groupsnapshot.storage.k8s.io_volumegroupsnapshots.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.2.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshotclasses.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.2.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshotcontents.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/external-snapshotter/v8.2.1/client/config/crd/snapshot.storage.k8s.io_volumesnapshots.yaml
+  - crds/groupsnapshot.storage.k8s.io_volumegroupsnapshotcontents.yaml
+  - crds/groupsnapshot.storage.k8s.io_volumegroupsnapshots.yaml
+  - crds/snapshot.storage.k8s.io_volumesnapshotclasses.yaml
+  - crds/snapshot.storage.k8s.io_volumesnapshotcontents.yaml
+  - crds/snapshot.storage.k8s.io_volumesnapshots.yaml
 
 images:
   - name: gcr.io/kubebuilder/kube-rbac-proxy
