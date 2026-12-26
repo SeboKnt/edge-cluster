@@ -5,6 +5,10 @@ terraform {
       source  = "datadrivers/nexus"
       version = ">= 2.1.0"
     }
+    sonatyperepo = {
+      source  = "sonatype-nexus-community/sonatyperepo"
+      version = ">= 0.1.0"
+    }
   }
   backend "kubernetes" {
     secret_suffix     = "nexus-tf-state"
@@ -15,6 +19,12 @@ terraform {
 
 provider "nexus" {
   insecure = true
+  url      = var.nexus_url
+  username = var.nexus_username
+  password = var.nexus_password
+}
+
+provider "sonatyperepo" {
   url      = var.nexus_url
   username = var.nexus_username
   password = var.nexus_password
