@@ -1,0 +1,8 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: gotify
+  namespace: gotify
+spec:
+  url: https://pmoscode-helm.github.io/gotify/
+  interval: 24h

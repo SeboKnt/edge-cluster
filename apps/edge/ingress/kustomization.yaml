@@ -22,6 +22,7 @@ resources:
   - ./falco.yaml
   #- ./holmes.yaml
   - ./forgejo.yaml
+  - ./gotify.yaml
   - ./grafana.yaml
   - ./keycloak.yaml
   - ./nexus.yaml

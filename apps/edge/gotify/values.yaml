@@ -1,0 +1,27 @@
+image:
+  repository: gotify/server
+  pullPolicy: IfNotPresent
+
+server:
+  timezone: Europe/Berlin
+  defaultUserName: admin
+  defaultUserPassword: admin
+  passstrength: 10
+  registration: false
+
+persistence:
+  enabled: true
+  size: 5Gi
+  accessMode: ReadWriteOnce
+  storageClass: "longhorn-1replica"
+
+updateStrategy:
+  type: Recreate
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

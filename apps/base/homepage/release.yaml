@@ -100,6 +100,9 @@ spec:
             - OpenBao:
                 href: https://openbao.edge.youngandhungry.org
                 description: Secrets- und Identity-Management
+            - Gotify:
+                href: https://gotify.edge.youngandhungry.org
+                description: Push-Benachrichtigungen & Alerts
       widgets:
         - resources:
             backend: resources

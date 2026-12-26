@@ -16,7 +16,26 @@ spec:
         severity: critical
       annotations:
         summary: "Velero Backup fehlgeschlagen"
-        description: "Ein oder mehrere Velero Backups sind in der letzten Stunde fehlgeschlagen."
+        description: "In der letzten Stunde ist ein Velero-Backup fehlgeschlagen."
+
+    - alert: VeleroBackupPartiallyFailed
+      expr: increase(velero_backup_partial_failure_total[1h]) > 0
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Velero Backup teilweise fehlgeschlagen"
+        description: "Ein Velero-Backup war nur teilweise erfolgreich (einzelne Ressourcen/Volumes fehlgeschlagen)."
+
+    - alert: VeleroBackupMissing
+      expr: (time() - velero_backup_last_successful_timestamp{schedule="daily-cluster-backup"}) > 26 * 3600
+      for: 15m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Tägliches Velero Backup ausgeblieben"
+        description: "Seit über 26 Stunden wurde kein erfolgreiches 'daily-cluster-backup' durchgeführt."
+
     - alert: LonghornBackupFailed
       expr: longhorn_volume_last_backup_state == 0
       for: 15m
@@ -25,3 +44,12 @@ spec:
       annotations:
         summary: "Longhorn Backup fehlgeschlagen"
         description: "Das letzte Backup für das Volume {{ $labels.volume }} ist fehlgeschlagen."
+
+    - alert: CNPGBackupFailed
+      expr: cnpg_collector_failing_backup > 0
+      for: 10m
+      labels:
+        severity: critical
+      annotations:
+        summary: "PostgreSQL DB Backup fehlgeschlagen"
+        description: "Das geplante Backup für die Datenbank {{ $labels.cluster }} ist fehlgeschlagen."
