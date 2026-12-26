@@ -5,6 +5,10 @@ terraform {
       source  = "datadrivers/nexus"
       version = ">= 2.1.0"
     }
+    restapi = {
+      source  = "Mastercard/restapi"
+      version = ">= 1.18.0"
+    }
   }
   backend "kubernetes" {
     secret_suffix     = "nexus-tf-state"
@@ -18,4 +22,12 @@ provider "nexus" {
   url      = var.nexus_url
   username = var.nexus_username
   password = var.nexus_password
+}
+
+provider "restapi" {
+  uri                  = var.nexus_url
+  write_returns_object = false
+  debug                = false
+  username             = var.nexus_username
+  password             = var.nexus_password
 }
