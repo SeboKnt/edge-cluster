@@ -25,6 +25,13 @@ spec:
       interval: 12h
   values:
     installCRDs: true
+    extraEnv:
+      - name: HTTP_PROXY
+        value: "http://192.168.180.41:3128"
+      - name: HTTPS_PROXY
+        value: "http://192.168.180.41:3128"
+      - name: NO_PROXY
+        value: "127.0.0.1,localhost,10.0.0.0/8,192.168.180.0/24,*.svc,*.cluster.local"
   install:
     crds: CreateReplace
   upgrade:
@@ -57,6 +64,13 @@ spec:
       interval: 12h
   values:
     groupName: acme.edge.youngandhungry.org
+    env:
+      - name: HTTP_PROXY
+        value: "http://192.168.180.41:3128"
+      - name: HTTPS_PROXY
+        value: "http://192.168.180.41:3128"
+      - name: NO_PROXY
+        value: "127.0.0.1,localhost,10.0.0.0/8,192.168.180.0/24,*.svc,*.cluster.local"
   install:
     crds: CreateReplace
   upgrade:
