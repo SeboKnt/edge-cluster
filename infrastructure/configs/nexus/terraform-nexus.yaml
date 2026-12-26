@@ -7,8 +7,6 @@ spec:
   serviceAccountName: tf-runner
   interval: 1h
   approvePlan: auto
-  plan:
-    lock: false
   tfstate:
     forceUnlock: "auto"
   path: ./infrastructure/configs/nexus/terraform
