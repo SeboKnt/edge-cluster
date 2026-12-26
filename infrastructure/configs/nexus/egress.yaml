@@ -7,12 +7,14 @@ metadata:
   annotations:
     kube-vip.io/loadbalancerIPs: "192.168.180.202"
 spec:
+  selector:
+    app.kubernetes.io/name: nexus3
   type: LoadBalancer
   loadBalancerClass: kube-vip.io/kube-vip-class
   ports:
     - name: egress-dummy
-      port: 1234
-      targetPort: 1234
+      port: 8081
+      targetPort: 8081
 ---
 apiVersion: cilium.io/v2
 kind: CiliumEgressGatewayPolicy
@@ -28,5 +30,5 @@ spec:
   egressGateway:
     nodeSelector:
       matchLabels:
-        kube-vip.io/has-ip: "192.168.180.202"
+        service-provided.kube-vip.io/nexus-egress-vip.nexus: "192.168.180.202"
     egressIP: "192.168.180.202"
