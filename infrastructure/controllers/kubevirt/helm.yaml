@@ -29,6 +29,10 @@ spec:
       configuration:
         developerConfiguration:
           useEmulation: false
+      infra:
+        nodePlacement:
+          nodeSelector:
+            kubernetes.io/hostname: k3s04
       workloads:
         nodePlacement:
           nodeSelector:
