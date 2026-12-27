@@ -16,7 +16,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: trigger
-              image: registry.k8s.io/kubectl:v1.31.0
+              image: rancher/kuberlr-kubectl:v7.0.3
               command:
                 - /bin/sh
                 - -c
