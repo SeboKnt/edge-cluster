@@ -15,7 +15,7 @@ resources:
   - ./mem0
   - ./fission-functions
   - ./gotify
-  #- ../base/k3s-test-vm
+  - ../base/k3s-test-vm
   #- ./holmes
 
 patches:
