@@ -4,6 +4,8 @@ metadata:
   name: coredns-custom
   namespace: kube-system
 data:
+  fission.override: |
+    rewrite name exact storagesvc.fission storagesvc.fission.svc.cluster.local
   edge.server: |
     edge.youngandhungry.org:53 {
         errors
