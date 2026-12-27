@@ -7,7 +7,7 @@ ollama:
     number: 1
   models:
     pull:
-      - nexus.nexus.svc.cluster.local:5000/library/qwen3.5:4b
+      - qwen3.5:4b
 nodeSelector:
   kubernetes.io/hostname: k3s03
 tolerations:
@@ -15,6 +15,10 @@ tolerations:
     operator: "Exists"
     effect: "NoSchedule"
 extraEnv:
+  - name: HTTPS_PROXY
+    value: "http://192.168.180.41:3128"
+  - name: SSL_CERT_FILE
+    value: "/etc/ssl/certs/squid-ca.crt"
   - name: OLLAMA_INSECURE
     value: "true"
   - name: OLLAMA_NUM_PARALLEL
@@ -27,6 +31,14 @@ extraEnv:
     value: "0"
   - name: OLLAMA_CONTEXT_LENGTH
     value: "8192"
+volumeMounts:
+  - name: squid-ca
+    mountPath: /etc/ssl/certs/squid-ca.crt
+    subPath: ca.crt
+volumes:
+  - name: squid-ca
+    secret:
+      secretName: squid-ca-cert
 persistentVolume:
   enabled: true
   size: 40Gi

@@ -4,8 +4,9 @@ resource "nexus_repository_docker_proxy" "docker_hub_proxy" {
   online = true
 
   docker {
-    force_basic_auth = false
-    v1_enabled       = false
+    force_basic_auth   = false
+    v1_enabled         = false
+    path_based_routing = true
   }
 
   docker_proxy {
@@ -15,6 +16,9 @@ resource "nexus_repository_docker_proxy" "docker_hub_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {
@@ -52,6 +56,9 @@ resource "nexus_repository_docker_proxy" "ollama_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {
@@ -62,7 +69,7 @@ resource "nexus_repository_docker_proxy" "ollama_proxy" {
 
   storage {
     blob_store_name                = "default"
-    strict_content_type_validation = true
+    strict_content_type_validation = false
   }
 
   negative_cache {

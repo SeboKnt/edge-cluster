@@ -6,6 +6,9 @@ resource "nexus_repository_pypi_proxy" "pypi_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {
@@ -33,6 +36,9 @@ resource "nexus_repository_raw_proxy" "huggingface_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {

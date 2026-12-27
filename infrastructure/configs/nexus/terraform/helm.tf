@@ -6,6 +6,9 @@ resource "nexus_repository_helm_proxy" "helm_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {

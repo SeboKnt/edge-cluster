@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: llama
 resources:
   - namespace.yaml
+  - squid-ca-cert.yaml
   - ollama.yaml
   - ollama-1replica.yaml
   - openwebui.yaml

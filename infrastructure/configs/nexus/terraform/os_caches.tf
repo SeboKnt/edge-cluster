@@ -7,6 +7,9 @@ resource "nexus_repository_apt_proxy" "ubuntu_apt_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {
@@ -33,6 +36,9 @@ resource "nexus_repository_raw_proxy" "alpine_apk_proxy" {
   http_client {
     auto_block = true
     blocked    = false
+    connection {
+      use_trust_store = true
+    }
   }
 
   proxy {

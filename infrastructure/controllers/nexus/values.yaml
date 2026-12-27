@@ -36,6 +36,7 @@ install4jAddVmParams: >-
 extraInitContainers:
   - name: init-nexus-store
     image: cgr.dev/chainguard/bash:latest
+    imagePullPolicy: IfNotPresent
     command:
       - sh
       - -c
