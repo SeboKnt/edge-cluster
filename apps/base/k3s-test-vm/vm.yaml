@@ -1,0 +1,152 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: k3s-test-vm
+  namespace: k3s-test
+spec:
+  running: true
+  dataVolumeTemplates:
+    - metadata:
+        name: k3s-test-rootdisk
+      spec:
+        source:
+          registry:
+            url: "docker://quay.io/containerdisks/ubuntu:24.04"
+        pvc:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 8Gi
+          storageClassName: longhorn-1replica
+  template:
+    metadata:
+      labels:
+        kubevirt.io/vm: k3s-test-vm
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3s04
+      domain:
+        cpu:
+          cores: 4
+          sockets: 1
+          threads: 1
+        resources:
+          requests:
+            memory: 8Gi
+            cpu: "2"
+          limits:
+            memory: 8Gi
+            cpu: "4"
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: k3s-test-rootdisk
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              hostname: k3s-test
+              fqdn: k3s-test.edge.youngandhungry.org
+              manage_etc_hosts: true
+
+              users:
+                - name: ubuntu
+                  sudo: ALL=(ALL) NOPASSWD:ALL
+                  groups: [adm, sudo]
+                  shell: /bin/bash
+                  ssh_authorized_keys:
+                    - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCy6FiGhqqJXJNac4uh74BQ5SEx2FIATnnXPiwgEqy2unjgFMrWMUzoxLeTDizdSaB1xosId+4ERY0gvqfBZUA1MWXFZN+qjxtHhpcWgYTZC06M9dZHEK9HiSihT5ctBfDLADSEK9Y82c1ZKRU9lrS9lxAX5rG9Kk1QYzHmomKdBtKVAqCR6YZhkD01FHxbe8STLAcWE7mxtbEQioH4Wn5B+F3yNLgDQoJWw8NIWxvGwxWIQqr5qf77m5fYZBorVQDhKmdH15fxzUseohXKZc72OH95W1McZKr7TWT9JDWV26cWgpTYuynn4ovOmV1/ZLrdIP9qmY8tCbuCyWul/S7FQ2WndMxZ891mhkq6w/UBQ9JXX0sXM0aqhQZaz4ypvCyRCCnztaSk7UycO2ysT8i/GgfzLQnhx6k3rAHec+arPdBntDoppNGBkKEyLlKh8pGDXOEmYg59oR9Q++vG+ldpLInuvUkKkerHmqX2VMpnv1x5Dr4DOnMmD7lCwlF2er0= sebastianknecht@MBPvonSebastian.fritz.box
+
+              write_files:
+                - path: /etc/environment
+                  content: |
+                    HTTP_PROXY="http://192.168.180.41:3128"
+                    HTTPS_PROXY="http://192.168.180.41:3128"
+                    NO_PROXY="127.0.0.1,localhost,10.42.0.0/16,10.43.0.0/16,192.168.0.0/16,nexus.edge.youngandhungry.org"
+                  append: true
+                - path: /etc/apt/apt.conf.d/01proxy
+                  content: |
+                    Acquire::http::Proxy "http://192.168.180.41:3128";
+                    Acquire::https::Proxy "http://192.168.180.41:3128";
+                - path: /etc/hosts
+                  content: |
+                    192.168.180.230 nexus.edge.youngandhungry.org
+                  append: true
+                - path: /usr/local/share/ca-certificates/squid-ca.crt
+                  content: |
+                    -----BEGIN CERTIFICATE-----
+                    MIIFZzCCA0+gAwIBAgIURXOHovrq/7TgoebMXVSwHsKqO80wDQYJKoZIhvcNAQEL
+                    BQAwQzEbMBkGA1UEAwwSSzNzIFNxdWlkIFByb3h5IENBMRcwFQYDVQQKDA5Zb3Vu
+                    Z0FuZEh1bmdyeTELMAkGA1UEBhMCREUwHhcNMjYxMjI2MjEyMDQ0WhcNMzYxMjIz
+                    MjEyMDQ0WjBDMRswGQYDVQQDDBJLM3MgU3F1aWQgUHJveHkgQ0ExFzAVBgNVBAoM
+                    DllvdW5nQW5kSHVuZ3J5MQswCQYDVQQGEwJERTCCAiIwDQYJKoZIhvcNAQEBBQAD
+                    ggIPADCCAgoCggIBAOuhzkuuermjV77hepBMySmDiNb0V5HPcpjsUDokuD24h37v
+                    /JFB7HQX26BafryBsCR7bw6CnjWUI/fGDwXWft4YwUWYSQ9xuB5N2y38EF02QGJ0
+                    4Aaw/B87XfJCgjgtbdrhbL5cYNhU51jD/EiwsqUuQNPu/nZJvX+ojjKX5AYxOZJ0
+                    qYZH9U9xDxZZvWwyGR1Tf0gCF/3Ph+KfrNTkaiiqfSscWMqa3CxAVLD3kh8iePaY
+                    5zUIayTjwp4xYc+MgGpv3jZlyxgPXYhnbeHgEOclENSvsHYWl/t9wDTvIlZY+djt
+                    RuYReLMRzCp9krkX8oPpvXApSXpGCzfHHPZRJOWEsV7IsEaGXyeju33FW6xCZ+BP
+                    NIQ2Uu8+eKzZjo1muM0dcpF0NpaqRcBp9Pkpw/IIshb74J1BFO9z8LYBCFuNcMc0
+                    tUHpHRFo84zCMYRxzbfnoFBkEoda7OqItolSUXHJjXZietT+qITgSrKrNZr0Xeoi
+                    GwlpZwlIgB/GpGQD3b3ijxWMcPTOX80ROGvwE3r0kUK4FQTrdqQcj5v2RJkwtJVf
+                    6F3V6yrJBlCeJKgBFc7WWIWuu/4OTAZc7mv8sM7aGDaVwEe6UJvOWLedJHsKrRHr
+                    lEulZ2g6LziemKye/l39oewB2/+w8qPGAhoRvw8rIPtzydxMtWkVt+07GoE1AgMB
+                    AAGjUzBRMB0GA1UdDgQWBBSYokCGesgNqAkGCHripFoc+zFTOjAfBgNVHSMEGDAW
+                    gBSYokCGesgNqAkGCHripFoc+zFTOjAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3
+                    DQEBCwUAA4ICAQAlKTQ/OkIqCKo9TbBUxnel3X9KzAsimcpEadkJEoBHEhf5iYTB
+                    BysAjRQWMEIbOGCbec/kpNY1I7o02peiwyn8hVSRGWR8LcETIbO0vj1mlXnQr/ru
+                    DaUWirsZjdUMDH8VnRv3/jWOlWXh6hKTDi/K7qNpSNlknyLPcpMv5SMpGBwC77bS
+                    e9VLoI5b7tu137kiPy18sydjQSANvYx3Ues7KHXARefhhXHoAnYkqkdAh6MkM44Q
+                    cET2gS9YoEe80JtVGQNaS5eeli1nFVByhlSsFXCxhgyzspSWPG/3ckXpLW3OnM6R
+                    lhPC7YeEaAimMS24Sx8d3PfYze/Kchhzw8TG/OVjn2iPh+DI+K3S8Dplf4g4qcTW
+                    g1O8Jrg9RKpZ1FOYEOSqGjPjv26crm2CL3TlT4kwSqwVyEr35k1/S4Xi8bnieilM
+                    2Mvn7JyI3tmbwA3gn3GOMgbJ60gPZN+zH00TdYm8PITaOKq00z5gSeZl2n4W075i
+                    1CDIePoFP3CGvyvMWLz+0BkqgdUDwj14lLHu+vOPLRuDghFbuAz220LHHF+hmDzA
+                    ksnweNbe9xRcRSG8mPrB0uN42tajg8+H83iX4f6durqcic8zaRzX+2j2GJVhEfCa
+                    uXwJpo36m4AyO6QLOYuIKO+L0kEQkByurBTo8GW7hS2hyG9e4pwAJM6Cog==
+                    -----END CERTIFICATE-----
+                - path: /etc/rancher/k3s/registries.yaml
+                  content: |
+                    mirrors:
+                      "docker.io":
+                        endpoint:
+                          - "https://nexus.edge.youngandhungry.org"
+                        rewrite:
+                          "^(.*)": "docker-proxy/$1"
+                    configs:
+                      "nexus.edge.youngandhungry.org":
+                        tls:
+                          insecure_skip_verify: true
+
+              runcmd:
+                - update-ca-certificates
+                - mkdir -p /etc/rancher/k3s
+                - |
+                  cat << 'EOF' > /etc/rancher/k3s/config.yaml
+                  write-kubeconfig-mode: "0644"
+                  tls-san:
+                    - "192.168.180.230"
+                    - "k3s-test"
+                  EOF
+                - |
+                  cat << 'EOF' > /etc/rancher/k3s/k3s.env
+                  HTTP_PROXY="http://192.168.180.41:3128"
+                  HTTPS_PROXY="http://192.168.180.41:3128"
+                  NO_PROXY="127.0.0.1,localhost,10.42.0.0/16,10.43.0.0/16,192.168.0.0/16,nexus.edge.youngandhungry.org"
+                  EOF
+                - curl -sfL https://get.k3s.io | sh -

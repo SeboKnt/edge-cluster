@@ -28,6 +28,7 @@ resources:
   - ./rancher
   - ./nexus
   - ./openbao
+  - ./kubevirt
   - ./system-upgrade
   - ./tf-controller
 

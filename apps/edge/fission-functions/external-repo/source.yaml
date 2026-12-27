@@ -15,6 +15,9 @@ spec:
     # - name: zweites-repo
     #   url: https://github.com/SeboKnt/zweites-repo
     #   oidc: false
+    - name: tokenMaxxing
+      url: https://github.com/SeboKnt/tokenMaxxing
+      oidc: true    
   resourcesTemplate: |
     << if hasKey inputs "oidc" >><< if not inputs.oidc >>
     apiVersion: gateway.envoyproxy.io/v1alpha1

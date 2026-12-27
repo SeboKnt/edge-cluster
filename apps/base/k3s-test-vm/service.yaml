@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: k3s-test-vm-svc
+  namespace: k3s-test
+  annotations:
+    io.cilium/lb-ipam-ips: "192.168.180.231"
+spec:
+  type: LoadBalancer
+  selector:
+    kubevirt.io/vm: k3s-test-vm
+  ports:
+    - name: k3s-api
+      port: 6443
+      targetPort: 6443
+      protocol: TCP
+    - name: ssh
+      port: 22
+      targetPort: 22
+      protocol: TCP

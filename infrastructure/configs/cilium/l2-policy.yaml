@@ -17,5 +17,11 @@ spec:
   loadBalancerIPs: true
   externalIPs: true
   nodeSelector:
-    matchLabels:
-      kubernetes.io/os: linux
+    matchExpressions:
+      - key: kubernetes.io/hostname
+        operator: In
+        # Quick fix weil k3s03 Ubuntu mit ens18 nicht eth0
+        values:
+          - k3s01
+          - k3s02
+          - k3s04
