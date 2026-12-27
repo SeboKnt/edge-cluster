@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - repo.yaml
   - helm.yaml
+  - unseal-sealed-secret.yaml
 configMapGenerator:
   - name: openbao-values
     namespace: openbao

@@ -55,5 +55,35 @@ server:
   auditStorage:
     enabled: false
 
+  extraContainers:
+    - name: auto-unseal
+      image: quay.io/openbao/openbao:2.5.1
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "Auto-unseal sidecar started"
+          while true; do
+            STATUS=$(bao status -address=http://127.0.0.1:8200 2>&1 || true)
+            if echo "$STATUS" | grep -q 'Sealed.*true'; then
+              echo "OpenBao is sealed, attempting auto-unseal..."
+              bao operator unseal -address=http://127.0.0.1:8200 "$UNSEAL_KEY" || true
+            fi
+            sleep 10
+          done
+      env:
+        - name: UNSEAL_KEY
+          valueFrom:
+            secretKeyRef:
+              name: openbao-unseal-key
+              key: unseal-key
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+
 injector:
   enabled: true
