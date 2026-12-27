@@ -58,5 +58,5 @@ spec:
             name: k3s-test-rootdisk
         - name: cloudinitdisk
           cloudInitNoCloud:
-            userDataSecretRef:
+            secretRef:
               name: k3s-test-cloud-init
