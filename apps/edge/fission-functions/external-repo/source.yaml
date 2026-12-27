@@ -15,7 +15,7 @@ spec:
     # - name: zweites-repo
     #   url: https://github.com/SeboKnt/zweites-repo
     #   oidc: false
-    - name: tokenMaxxing
+    - name: tokenmaxxing
       url: https://github.com/SeboKnt/tokenMaxxing
       oidc: true    
   resourcesTemplate: |
