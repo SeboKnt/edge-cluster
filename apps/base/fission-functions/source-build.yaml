@@ -7,6 +7,8 @@ data:
   build.sh: |
     #!/bin/sh
     set -eu
+    export PIP_INDEX_URL="http://nexus.nexus.svc.cluster.local:8081/repository/pypi-proxy/simple"
+    export PIP_TRUSTED_HOST="nexus.nexus.svc.cluster.local"
     workdir=$(mktemp -d)
     trap 'rm -rf "$workdir"' EXIT
     tar -xzf "$SRC_PKG" -C "$workdir"
@@ -36,4 +38,26 @@ spec:
               owner: buildermgr
       ports:
         - port: 9090
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fission-builder-nexus
+  namespace: nexus
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nexus3
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: fission-functions
+          podSelector:
+            matchLabels:
+              owner: buildermgr
+      ports:
+        - port: 8081
           protocol: TCP

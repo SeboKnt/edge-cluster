@@ -13,6 +13,11 @@ spec:
     podspec:
       containers:
         - name: builder
+          env:
+            - name: PIP_INDEX_URL
+              value: "http://nexus.nexus.svc.cluster.local:8081/repository/pypi-proxy/simple"
+            - name: PIP_TRUSTED_HOST
+              value: "nexus.nexus.svc.cluster.local"
           volumeMounts:
             - name: source-build
               mountPath: /opt/fission-source
