@@ -8,7 +8,7 @@ resource "nexus_repository_apt_proxy" "ubuntu_apt_proxy" {
     auto_block = true
     blocked    = false
     connection {
-      use_trust_store = true
+      use_trust_store = false
     }
   }
 
