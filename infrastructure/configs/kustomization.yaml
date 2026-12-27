@@ -12,5 +12,6 @@ resources:
   - ./logging
   - ./nexus
   - ./flux
+  - ./dns
   #- ./knative
   - ./system-upgrade
