@@ -5,9 +5,6 @@ ollama:
     enabled: true
     type: 'nvidia'
     number: 1
-  models:
-    pull:
-      - qwen3.5:4b
 nodeSelector:
   kubernetes.io/hostname: k3s03
 tolerations:
