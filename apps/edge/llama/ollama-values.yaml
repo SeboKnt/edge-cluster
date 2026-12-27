@@ -30,7 +30,7 @@ extraEnv:
   - name: OLLAMA_FLASH_ATTENTION
     value: "0"
   - name: OLLAMA_CONTEXT_LENGTH
-    value: "8192"
+    value: "32768"
 volumeMounts:
   - name: squid-ca
     mountPath: /etc/ssl/certs/squid-ca.crt
