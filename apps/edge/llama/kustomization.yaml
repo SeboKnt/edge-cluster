@@ -4,6 +4,7 @@ namespace: llama
 resources:
   - namespace.yaml
   - squid-ca-cert.yaml
+  - oidc-exception.yaml
   - ollama.yaml
   - ollama-1replica.yaml
   - openwebui.yaml
