@@ -7,17 +7,17 @@ data:
   fission.override: |
     rewrite name exact storagesvc.fission storagesvc.fission.svc.cluster.local
   edge.server: |
+    k3s-test.edge.youngandhungry.org:53 {
+        errors
+        cache 30
+        template IN A {
+            answer "{{ .Name }} 60 IN A 192.168.180.231"
+        }
+    }
     edge.youngandhungry.org:53 {
         errors
         cache 30
-        hosts {
-            192.168.180.231 k3s-test.edge.youngandhungry.org
-            192.168.180.230 edge.youngandhungry.org
-            fallthrough
-        }
-        template IN A edge.youngandhungry.org {
-            match .*\.edge\.youngandhungry\.org
+        template IN A {
             answer "{{ .Name }} 60 IN A 192.168.180.230"
-            fallthrough
         }
     }
