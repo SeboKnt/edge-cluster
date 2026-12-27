@@ -12,6 +12,26 @@ spec:
   hostnames:
   - "nexus.edge.youngandhungry.org"
   rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /repository/docker-proxy/v2/
+    backendRefs:
+    - name: nexus
+      port: 8081
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /repository/docker-proxy/
+    filters:
+    - type: URLRewrite
+      urlRewrite:
+        path:
+          type: ReplacePrefixMatch
+          replacePrefixMatch: /repository/docker-proxy/v2/
+    backendRefs:
+    - name: nexus
+      port: 8081
   - backendRefs:
     - name: nexus
       port: 8081
