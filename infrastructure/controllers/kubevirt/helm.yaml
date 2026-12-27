@@ -29,6 +29,10 @@ spec:
       configuration:
         developerConfiguration:
           useEmulation: false
+      workloads:
+        nodePlacement:
+          nodeSelector:
+            kubernetes.io/hostname: k3s04
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
