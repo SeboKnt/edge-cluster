@@ -1,6 +1,5 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: llama
 resources:
   - namespace.yaml
   - squid-ca-cert.yaml
@@ -9,6 +8,7 @@ resources:
   - ollama-1replica.yaml
   - openwebui.yaml
   - openwebui-pipelines-1replica.yaml
+  - velero.yaml
 configMapGenerator:
   - name: llama-helm-values
     namespace: llama
