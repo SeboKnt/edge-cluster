@@ -147,6 +147,7 @@ spec:
                   timeout: 15m
                   postBuild:
                     substitute:
+                      FUNCTIONS_NAME: '<< inputs.name >>'
                       FUNCTIONS_REVISION: '<< "<<" >> inputs.sha | trunc 12 | quote << ">>" >>'
                       FUNCTIONS_ARCHIVE_URL: 'http://source-controller.flux-system.svc.cluster.local./gitrepository/fission-functions/<< inputs.name >>-code-<< "<<" >> inputs.sha << ">>" >>/<< "<<" >> inputs.sha << ">>" >>.tar.gz'
                       FUNCTIONS_SOURCE_BASE64: ''
