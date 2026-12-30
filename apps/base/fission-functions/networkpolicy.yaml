@@ -1,0 +1,46 @@
+# Baseline for every Fission function pod (poolmgr/newdeploy) in fission-functions.
+#
+# Functions may ship their own CiliumNetworkPolicies. As soon as one selects a pod,
+# Cilium switches that pod to default-deny, and Fission's plumbing breaks silently:
+# the fetcher sidecar cannot load Secrets/ConfigMaps from the API server or the
+# package archive from storagesvc, specialization hangs, and the router times out.
+#
+# enableDefaultDeny: false makes this policy purely additive: pods without their own
+# policy (e.g. tokenmaxxing) stay fully open, pods with one get these allows on top.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fission-function-baseline
+  namespace: fission-functions
+spec:
+  endpointSelector:
+    matchExpressions:
+      - {key: environmentName, operator: Exists}
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  ingress:
+    # executor -> fetcher (8000), router -> runtime (8888)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fission
+      toPorts:
+        - ports:
+            - {port: '8000', protocol: TCP}
+            - {port: '8888', protocol: TCP}
+  egress:
+    # fetcher reads the function's Secrets/ConfigMaps
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - {port: '6443', protocol: TCP}
+    # fetcher downloads package archives; policy is evaluated after Service DNAT,
+    # so this is storagesvc's pod port (8000), not the Service port (80)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: fission
+      toPorts:
+        - ports:
+            - {port: '80', protocol: TCP}
+            - {port: '8000', protocol: TCP}
