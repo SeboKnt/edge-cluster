@@ -18,7 +18,6 @@ spec:
   upgrade:
     remediation:
       retries: 3
-  retryInterval: 2m
   valuesFrom:
     - kind: ConfigMap
       name: nexus-values
