@@ -5,10 +5,7 @@ metadata:
   namespace: nexus
 spec:
   interval: 30m
-  timeout: 15m
-  wait:
-    enabled: true
-    timeout: 20m
+  timeout: 20m
   chartRef:
     kind: OCIRepository
     name: nexus3
