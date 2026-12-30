@@ -45,8 +45,8 @@ spec:
   postgresql:
     parameters:
       max_connections: "200"
-  # Increase WAL size and shared buffers for faster startup
-  wal:
-    size: "1GB"
-    sizePercentage: 0.1
-  sharedBuffers: 256MB
+      wal_buffers: "16MB"
+      shared_buffers: "256MB"
+      effective_cache_size: "512MB"
+      work_mem: "4MB"
+      maintenance_work_mem: "64MB"
