@@ -78,7 +78,7 @@ extraInitContainers:
 
 env:
   - name: NEXUS_DATASTORE_NEXUS_JDBCURL
-    value: "jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb"
+    value: "jdbc:postgresql://nexus-db-rw.nexus.svc.cluster.local:5432/nexusdb?connectTimeout=30&socketTimeout=60&loginTimeout=10"
   - name: NEXUS_DATASTORE_NEXUS_USERNAME
     valueFrom:
       secretKeyRef:
