@@ -42,6 +42,7 @@ spec:
         name: nexus-db-secret
       postInitApplicationSQL:
         - SET ROLE nexus; CREATE EXTENSION IF NOT EXISTS pg_trgm; RESET ROLE;
+  maxConnections: 200
   # Increase WAL size and shared buffers for faster startup
  wal:
     size: "1GB"
