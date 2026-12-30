@@ -11,10 +11,14 @@ spec:
     name: nexus3
   install:
     remediation:
-      retries: 3
+      retries: 5
   upgrade:
     remediation:
       retries: 3
+  wait:
+    enabled: true
+    timeout: 20m
+  retryInterval: 2m
   valuesFrom:
     - kind: ConfigMap
       name: nexus-values

@@ -33,6 +33,17 @@ install4jAddVmParams: >-
   -XX:+UnlockExperimentalVMOptions -XX:ActiveProcessorCount=2
   -Djava.util.prefs.userRoot=/nexus-data/javaprefs
 
+startupProbe:
+  enabled: true
+  periodSeconds: 10
+  failureThreshold: 180  # 30 minutes to allow DB startup
+livenessProbe:
+  periodSeconds: 15
+  failureThreshold: 6
+readinessProbe:
+  periodSeconds: 30
+  failureThreshold: 6
+
 extraInitContainers:
   - name: init-nexus-store
     image: cgr.dev/chainguard/bash:latest
