@@ -4,3 +4,4 @@ resources:
   - ../../base/fission-functions
   - ./hello-world
   - ./external-repo
+  - ./lost-days

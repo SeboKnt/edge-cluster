@@ -1,0 +1,16 @@
+# Token with which the iPhone (Health Auto Export) may push to
+# https://lost-days.edge.youngandhungry.org/lost-days/api/health/push and nothing else.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: lost-days-health
+  namespace: fission-functions
+spec:
+  encryptedData:
+    HEALTH_PUSH_TOKEN: AgB+VhCn/JKDufOWXG6PtB/lLAoYctZ28Lrs+drRGNHdyUSeWFAKlHES9ytBiFUa3QTusYL6qufzGXN0KKg7enjZMn6renDZc6M36IV1orXn0+cv693rYxHswvTAyTl/PPY4v6iIa+BNH09JuD0b7BSda4TlTxkjlhVDr3eSkVggl5/598L4PSN+Aprm+GEE0ui6+3sZodnH4q3mZ+oAjkWHRO9fJ3JttF7qQsoORUjFBTBBvgINGFBU9uOf6kmKdovbb6WZOjOjeICZZ6cupXs8gaEDh23BF0jezp+P9UdpiPVNt7kQbqGG5cmJMfHY1F4SSFiN8NZQIV8O4iQ69za+PjY2B0ufmztaMoBY8VvQSJMN0DhWo9ZsI8tjYFKLs1AP+xur5xizq21f07ceyTG0ICs21J2CVD57wwKKlYifaoBXkPxdXWoVampGoImb5+DNprMArUKmcSpF/O1Xzx7IvqSVwXwvh0zlO8knGIydFKll7XJsL672gI56AfGlX9mg/5E3EOCsu3u/n7KP2q1hs1dccDkatBAGBnN9dg7RJQ/lCJvR40gpZ6d+CPbB37+Lc+LcQnlzxcxTdVTwTFMnHBVdlcL+k879rqjI2iiTVUfRD4QVRylDjH2UneaNW8XDGrcR9AnTciWehf3fjlpiAqnLvFS2yF9SzTLxrUEUChLYaHt7CnPp16bzm9Uah5iaeJSJ+UdRerYhm/6Gr0RTEb9Xne1kuyK5UbimPGdmAC4QCBT/028zF6a2
+  template:
+    metadata:
+      name: lost-days-health
+      namespace: fission-functions
+    type: Opaque
